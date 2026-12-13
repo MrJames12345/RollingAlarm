@@ -22,12 +22,32 @@ class RA_Database extends _$RA_Database {
   RA_Database.forTesting(super.e);
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
+
+  Future<void> _createPerformanceIndexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_log_entries_routine_deleted_ts '
+      'ON log_entries (routine_id, deleted, timestamp DESC, id DESC);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_log_entries_deleted_ts '
+      'ON log_entries (deleted, timestamp DESC, id DESC);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_log_entries_dismissals '
+      'ON log_entries (routine_id, deleted, log_action_type_code, timestamp);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_routines_deleted_active '
+      'ON routines (deleted, is_active);',
+    );
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+      await _createPerformanceIndexes();
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
@@ -161,6 +181,9 @@ class RA_Database extends _$RA_Database {
         await m.addColumn(routines, routines.CycleOffDays);
         await m.addColumn(routines, routines.CycleAnchorEpochDay);
       }
+      if (from < 20) {
+        await _createPerformanceIndexes();
+      }
     },
   );
 
@@ -205,6 +228,29 @@ class RA_Database extends _$RA_Database {
           ..where((r) => r.Deleted.equals(false))
           ..where((r) => r.IsActive.equals(true)))
         .get();
+  }
+
+  /// Active, non-deleted routines paired with their live (non-deleted) state
+  /// row via a single LEFT OUTER JOIN, eliminating N+1 [getRoutineState] loops.
+  Future<List<({RoutineModel routine, RoutineStateModel? state})>>
+  getActiveRoutinesWithStates() async {
+    final query = select(routines).join([
+      leftOuterJoin(
+        routineStates,
+        routineStates.RoutineId.equalsExp(routines.Id) &
+            routineStates.Deleted.equals(false),
+      ),
+    ])..where(routines.Deleted.equals(false) & routines.IsActive.equals(true));
+
+    final rows = await query.get();
+    return rows
+        .map(
+          (row) => (
+            routine: row.readTable(routines),
+            state: row.readTableOrNull(routineStates),
+          ),
+        )
+        .toList(growable: false);
   }
 
   /// Counts live (non-deleted) routines.
@@ -547,14 +593,17 @@ class RA_Database extends _$RA_Database {
     required DateTime since,
   }) async {
     final dismissCode = LogActionTypeCodeEnum.Dismiss.index;
-    final rows =
-        await (select(logEntries)
-              ..where((l) => l.Deleted.equals(false))
-              ..where((l) => l.RoutineId.equals(routineId))
-              ..where((l) => l.LogActionTypeCode.equals(dismissCode))
-              ..where((l) => l.Timestamp.isBiggerOrEqualValue(since)))
-            .get();
-    return rows.length;
+    final countExp = logEntries.Id.count();
+    final query = selectOnly(logEntries)
+      ..addColumns([countExp])
+      ..where(
+        logEntries.RoutineId.equals(routineId) &
+            logEntries.Deleted.equals(false) &
+            logEntries.LogActionTypeCode.equals(dismissCode) &
+            logEntries.Timestamp.isBiggerOrEqualValue(since),
+      );
+    final row = await query.getSingle();
+    return row.read(countExp) ?? 0;
   }
 
   // --------------------------------------------------------------------- //

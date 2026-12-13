@@ -51,11 +51,20 @@ class RA_WidgetService {
         return;
       }
 
-      final routines = await database.getActiveRoutines();
+      final routinesWithStates = await database.getActiveRoutinesWithStates();
       final now = DateTime.now();
+      final payloads =
+          <
+            ({
+              int id,
+              String name,
+              String nextAlarmTime,
+              String intervalTime,
+              String dismissalsToday,
+            })
+          >[];
 
-      for (final routine in routines) {
-        final state = await database.getRoutineState(routine.Id);
+      for (final (:routine, :state) in routinesWithStates) {
         final periodStart = RA_DailyRingLimit.periodStart(
           now,
           routine.DayStartSeconds,
@@ -69,22 +78,36 @@ class RA_WidgetService {
             ? _alarmClockFormat.format(next.toLocal())
             : '--:--';
 
-        await HomeWidget.saveWidgetData<String>(
-          'routine_${routine.Id}_name',
-          routine.Name,
-        );
-        await HomeWidget.saveWidgetData<String>(
-          'routine_${routine.Id}_next_alarm_time',
-          nextAlarmTime,
-        );
-        await HomeWidget.saveWidgetData<String>(
-          'routine_${routine.Id}_interval_time',
-          RA_Utils.formatInterval(routine.IntervalSeconds),
-        );
-        await HomeWidget.saveWidgetData<String>(
-          'routine_${routine.Id}_dismissals_today',
-          dismissals.toString(),
-        );
+        payloads.add((
+          id: routine.Id,
+          name: routine.Name,
+          nextAlarmTime: nextAlarmTime,
+          intervalTime: RA_Utils.formatInterval(routine.IntervalSeconds),
+          dismissalsToday: dismissals.toString(),
+        ));
+      }
+
+      if (payloads.isNotEmpty) {
+        await Future.wait([
+          for (final item in payloads) ...[
+            HomeWidget.saveWidgetData<String>(
+              'routine_${item.id}_name',
+              item.name,
+            ),
+            HomeWidget.saveWidgetData<String>(
+              'routine_${item.id}_next_alarm_time',
+              item.nextAlarmTime,
+            ),
+            HomeWidget.saveWidgetData<String>(
+              'routine_${item.id}_interval_time',
+              item.intervalTime,
+            ),
+            HomeWidget.saveWidgetData<String>(
+              'routine_${item.id}_dismissals_today',
+              item.dismissalsToday,
+            ),
+          ],
+        ]);
       }
 
       await _requestWidgetRedraw();

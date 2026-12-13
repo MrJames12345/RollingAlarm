@@ -1058,6 +1058,56 @@ void main() {
     });
 
     test(
+      'reconcileAlarmsOnStartup with persistPath: false skips redundant ra_db_path write and still re-arms',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp(
+          'ra_reconcile_nopersist_',
+        );
+        final dbPath = p.join(tempDir.path, 'test.db');
+        SharedPreferences.setMockInitialValues({});
+        alarmChannelCalls.clear();
+
+        // 1. With zero routines, persistPath: false must not write ra_db_path.
+        final emptyDb = RA_Database.openForIsolate(dbPath);
+        await RA_AlarmService.reconcileAlarmsOnStartup(
+          db: emptyDb,
+          dbPath: dbPath,
+          persistPath: false,
+        );
+        final prefsBefore = await SharedPreferences.getInstance();
+        expect(prefsBefore.getString('ra_db_path'), isNull);
+
+        // 2. With an active routine, persistPath: false still re-arms the alarm.
+        final routineId = await emptyDb.insertRoutineWithInitialState(
+          routine: RoutinesCompanion(
+            Name: const Value('Post-Frame Reconcile'),
+            IntervalSeconds: const Value(7200),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+            IsActive: const Value(true),
+          ),
+          nextTriggerTime: DateTime.now().add(const Duration(hours: 1)),
+        );
+        await RA_AlarmService.reconcileAlarmsOnStartup(
+          db: emptyDb,
+          dbPath: dbPath,
+          persistPath: false,
+        );
+        await emptyDb.close();
+
+        final oneShotCalls = alarmChannelCalls
+            .where((c) => c.method == 'Alarm.oneShotAt')
+            .toList();
+        expect(oneShotCalls, isNotEmpty);
+        final args = oneShotCalls.last.arguments as List<dynamic>;
+        expect(args[0], equals(1000 + routineId));
+
+        await tempDir.delete(recursive: true);
+      },
+    );
+
+    test(
       'reconcileAlarmsOnStartup while IsRinging cancels then re-arms watchdog',
       () async {
         alarmChannelCalls.clear();

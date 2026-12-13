@@ -76,15 +76,17 @@ class RA_AlarmService {
   static Future<void> reconcileAlarmsOnStartup({
     required RA_Database db,
     required String dbPath,
+    bool persistPath = true,
   }) async {
     try {
-      await persistDatabasePath(dbPath);
+      if (persistPath) {
+        await persistDatabasePath(dbPath);
+      }
 
       final prefs = await SharedPreferences.getInstance();
-      final routines = await db.getActiveRoutines();
-      for (final routine in routines) {
+      final routinesWithStates = await db.getActiveRoutinesWithStates();
+      for (final (:routine, :state) in routinesWithStates) {
         try {
-          final state = await db.getRoutineState(routine.Id);
           if (state == null) continue;
 
           await prefs.setInt(
@@ -389,10 +391,9 @@ class RA_AlarmService {
   /// UI engine is up (reconcile in [main] runs too early for this channel).
   static Future<void> syncAlarmUiSchedules(RA_Database db) async {
     try {
-      final routines = await db.getActiveRoutines();
-      for (final routine in routines) {
+      final routinesWithStates = await db.getActiveRoutinesWithStates();
+      for (final (:routine, :state) in routinesWithStates) {
         try {
-          final state = await db.getRoutineState(routine.Id);
           if (state == null || state.IsRinging) continue;
           if (state.MutedAt != null) {
             await _cancelAlarmUi(routine.Id);

@@ -1,0 +1,67 @@
+# Baseline Profile for Rolling Alarm (ART Human-Readable Format)
+# Pre-compiles hot cold-start, exact-alarm wake, reboot recovery, and Jetpack
+# Glance home-screen widget code paths via androidx.profileinstaller.
+
+# --------------------------------------------------------------------------- #
+# Flutter embedding cold-start entrypoints
+# --------------------------------------------------------------------------- #
+Lio/flutter/embedding/android/FlutterActivity;
+HSPLio/flutter/embedding/android/FlutterActivity;->**(**)**
+Lio/flutter/embedding/android/FlutterFragmentActivity;
+HSPLio/flutter/embedding/android/FlutterFragmentActivity;->**(**)**
+Lio/flutter/embedding/engine/FlutterEngine;
+HSPLio/flutter/embedding/engine/FlutterEngine;->**(**)**
+Lio/flutter/embedding/engine/loader/FlutterLoader;
+HSPLio/flutter/embedding/engine/loader/FlutterLoader;->**(**)**
+Lio/flutter/embedding/engine/dart/DartExecutor;
+HSPLio/flutter/embedding/engine/dart/DartExecutor;->**(**)**
+
+# --------------------------------------------------------------------------- #
+# Rolling Alarm launcher activity & Flutter engine bridges
+# --------------------------------------------------------------------------- #
+Lcom/casellaweb/rolling_alarm/MainActivity;
+HSPLcom/casellaweb/rolling_alarm/MainActivity;->**(**)**
+Lcom/casellaweb/rolling_alarm/MainActivity$**;
+HSPLcom/casellaweb/rolling_alarm/MainActivity$**;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmUiSchedulerPlugin;
+HSPLcom/casellaweb/rolling_alarm/AlarmUiSchedulerPlugin;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmUiSchedulerPlugin$Companion;
+HSPLcom/casellaweb/rolling_alarm/AlarmUiSchedulerPlugin$Companion;->**(**)**
+Lcom/casellaweb/rolling_alarm/PlayReviewBridge;
+HSPLcom/casellaweb/rolling_alarm/PlayReviewBridge;->**(**)**
+
+# --------------------------------------------------------------------------- #
+# Exact-alarm fire, foreground ringing service, and boot resurrection paths
+# --------------------------------------------------------------------------- #
+Lcom/casellaweb/rolling_alarm/AlarmReceiver;
+HSPLcom/casellaweb/rolling_alarm/AlarmReceiver;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmRingingService;
+HSPLcom/casellaweb/rolling_alarm/AlarmRingingService;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmRingingService$Companion;
+HSPLcom/casellaweb/rolling_alarm/AlarmRingingService$Companion;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmRingDisplayGate;
+HSPLcom/casellaweb/rolling_alarm/AlarmRingDisplayGate;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmSqliteGate;
+HSPLcom/casellaweb/rolling_alarm/AlarmSqliteGate;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmRingtonePlayer;
+HSPLcom/casellaweb/rolling_alarm/AlarmRingtonePlayer;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmVibrator;
+HSPLcom/casellaweb/rolling_alarm/AlarmVibrator;->**(**)**
+Lcom/casellaweb/rolling_alarm/AlarmResurrectionReceiver;
+HSPLcom/casellaweb/rolling_alarm/AlarmResurrectionReceiver;->**(**)**
+
+# --------------------------------------------------------------------------- #
+# Jetpack Glance home-screen widget & SQLite bridge
+# --------------------------------------------------------------------------- #
+Lcom/casellaweb/rolling_alarm/RollingAlarmWidgetReceiver;
+HSPLcom/casellaweb/rolling_alarm/RollingAlarmWidgetReceiver;->**(**)**
+Lcom/casellaweb/rolling_alarm/RollingAlarmGlanceWidget;
+HSPLcom/casellaweb/rolling_alarm/RollingAlarmGlanceWidget;->**(**)**
+Lcom/casellaweb/rolling_alarm/RollingAlarmGlanceWidget$**;
+HSPLcom/casellaweb/rolling_alarm/RollingAlarmGlanceWidget$**;->**(**)**
+Lcom/casellaweb/rolling_alarm/WidgetRefresh;
+HSPLcom/casellaweb/rolling_alarm/WidgetRefresh;->**(**)**
+Lcom/casellaweb/rolling_alarm/WidgetRoutineBridge;
+HSPLcom/casellaweb/rolling_alarm/WidgetRoutineBridge;->**(**)**
+Lcom/casellaweb/rolling_alarm/WidgetConfigActivity;
+HSPLcom/casellaweb/rolling_alarm/WidgetConfigActivity;->**(**)**

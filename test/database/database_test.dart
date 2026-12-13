@@ -588,6 +588,19 @@ void main() {
             INSERT INTO routines (name, interval_seconds, drift_compensation_type_code)
             VALUES ('Early Adopter Alarm', 3600, 0);
           ''');
+          raw.execute('''
+            CREATE TABLE log_entries (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              routine_id INTEGER NOT NULL,
+              timestamp INTEGER NOT NULL,
+              log_action_type_code INTEGER NOT NULL,
+              time_since_last_dismissal_seconds INTEGER NULL,
+              was_muted INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              modified_at INTEGER NULL,
+              deleted INTEGER NOT NULL DEFAULT 0
+            );
+          ''');
           raw.execute('PRAGMA user_version = 17;');
           raw.close();
 
@@ -631,6 +644,19 @@ void main() {
               fade_in INTEGER NOT NULL DEFAULT 0,
               audio_uri TEXT NULL,
               is_active INTEGER NOT NULL DEFAULT 1,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              modified_at INTEGER NULL,
+              deleted INTEGER NOT NULL DEFAULT 0
+            );
+          ''');
+          raw.execute('''
+            CREATE TABLE log_entries (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              routine_id INTEGER NOT NULL,
+              timestamp INTEGER NOT NULL,
+              log_action_type_code INTEGER NOT NULL,
+              time_since_last_dismissal_seconds INTEGER NULL,
+              was_muted INTEGER NOT NULL DEFAULT 0,
               created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
               modified_at INTEGER NULL,
               deleted INTEGER NOT NULL DEFAULT 0
@@ -791,6 +817,19 @@ void main() {
             );
           ''');
           raw.execute('''
+            CREATE TABLE log_entries (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              routine_id INTEGER NOT NULL,
+              timestamp INTEGER NOT NULL,
+              log_action_type_code INTEGER NOT NULL,
+              time_since_last_dismissal_seconds INTEGER NULL,
+              was_muted INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              modified_at INTEGER NULL,
+              deleted INTEGER NOT NULL DEFAULT 0
+            );
+          ''');
+          raw.execute('''
             INSERT INTO routines (name, interval_seconds, drift_compensation_type_code)
             VALUES ('Pre-Swing Routine', 14400, 0);
           ''');
@@ -836,6 +875,356 @@ void main() {
             await tempDir.delete(recursive: true);
           }
         }
+      },
+    );
+
+    const expectedV20Indexes = <String>{
+      'idx_log_entries_routine_deleted_ts',
+      'idx_log_entries_deleted_ts',
+      'idx_log_entries_dismissals',
+      'idx_routines_deleted_active',
+    };
+
+    test('fresh v20 database creates all 4 performance indexes', () async {
+      final rows = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'index' "
+            "AND name LIKE 'idx_%';",
+          )
+          .get();
+      final indexNames = rows.map((r) => r.read<String>('name')).toSet();
+      expect(indexNames, containsAll(expectedV20Indexes));
+    });
+
+    test(
+      'v19 to v20 migration creates all 4 performance indexes and preserves data',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp('ra_mig_v20_');
+        final dbPath = p.join(tempDir.path, 'legacy_v19.db');
+        try {
+          final raw = sqlite3.sqlite3.open(dbPath);
+          raw.execute('''
+            CREATE TABLE routines (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              snooze_seconds INTEGER NOT NULL DEFAULT 300,
+              interval_seconds INTEGER NOT NULL,
+              max_times_per_day INTEGER NOT NULL DEFAULT 0,
+              day_start_seconds INTEGER NOT NULL DEFAULT 0,
+              max_times_per_day_enabled INTEGER NOT NULL DEFAULT 0,
+              enabled_weekdays INTEGER NOT NULL DEFAULT 127,
+              cycle_on_days INTEGER NOT NULL DEFAULT 0,
+              cycle_off_days INTEGER NOT NULL DEFAULT 0,
+              cycle_anchor_epoch_day INTEGER NULL,
+              drift_compensation_type_code INTEGER NOT NULL,
+              show_preview INTEGER NOT NULL DEFAULT 1,
+              vibrate INTEGER NOT NULL DEFAULT 1,
+              volume INTEGER NOT NULL DEFAULT 50,
+              fade_in INTEGER NOT NULL DEFAULT 0,
+              audio_uri TEXT NULL,
+              is_active INTEGER NOT NULL DEFAULT 1,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              modified_at INTEGER NULL,
+              deleted INTEGER NOT NULL DEFAULT 0
+            );
+          ''');
+          raw.execute('''
+            CREATE TABLE routine_states (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              routine_id INTEGER NOT NULL UNIQUE,
+              next_trigger_time INTEGER NULL,
+              initial_ring_time INTEGER NULL,
+              current_snooze_count INTEGER NOT NULL DEFAULT 0,
+              times_ring_today INTEGER NOT NULL DEFAULT 0,
+              times_ring_day INTEGER NULL,
+              extra_max_times_today INTEGER NOT NULL DEFAULT 0,
+              is_ringing INTEGER NOT NULL DEFAULT 0,
+              last_dismissed_at INTEGER NULL,
+              paused_at INTEGER NULL,
+              muted_at INTEGER NULL,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              modified_at INTEGER NULL,
+              deleted INTEGER NOT NULL DEFAULT 0
+            );
+          ''');
+          raw.execute('''
+            CREATE TABLE log_entries (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              routine_id INTEGER NOT NULL,
+              timestamp INTEGER NOT NULL,
+              log_action_type_code INTEGER NOT NULL,
+              time_since_last_dismissal_seconds INTEGER NULL,
+              was_muted INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              modified_at INTEGER NULL,
+              deleted INTEGER NOT NULL DEFAULT 0
+            );
+          ''');
+          raw.execute('''
+            CREATE TABLE app_meta (
+              key TEXT NOT NULL PRIMARY KEY,
+              value TEXT NOT NULL,
+              updated_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER))
+            );
+          ''');
+          raw.execute('''
+            INSERT INTO routines (name, interval_seconds, drift_compensation_type_code)
+            VALUES ('V19 Routine', 7200, 0);
+          ''');
+          raw.execute('''
+            INSERT INTO log_entries (routine_id, timestamp, log_action_type_code)
+            VALUES (1, 1767225600, 0);
+          ''');
+          raw.execute('PRAGMA user_version = 19;');
+          raw.close();
+
+          final upgraded = RA_Database.openForIsolate(dbPath);
+          try {
+            final indexRows = await upgraded
+                .customSelect(
+                  "SELECT name FROM sqlite_master WHERE type = 'index' "
+                  "AND name LIKE 'idx_%';",
+                )
+                .get();
+            final indexNames = indexRows
+                .map((r) => r.read<String>('name'))
+                .toSet();
+            expect(indexNames, containsAll(expectedV20Indexes));
+
+            final versionRows = await upgraded
+                .customSelect('PRAGMA user_version;')
+                .get();
+            expect(versionRows.single.data.values.first, equals(20));
+
+            final routines = await upgraded.getActiveRoutines();
+            expect(routines, hasLength(1));
+            expect(routines.single.Name, equals('V19 Routine'));
+            final logs = await upgraded.getAllLogEntries();
+            expect(logs, hasLength(1));
+          } finally {
+            await upgraded.close();
+          }
+        } finally {
+          if (await tempDir.exists()) {
+            await tempDir.delete(recursive: true);
+          }
+        }
+      },
+    );
+
+    test(
+      'countDismissalsSince returns exact counts for 0, 1, and many rows with filters',
+      () async {
+        final routineA = await db.insertRoutine(
+          RoutinesCompanion(
+            Name: const Value('Routine A'),
+            IntervalSeconds: const Value(3600),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+          ),
+        );
+        final routineB = await db.insertRoutine(
+          RoutinesCompanion(
+            Name: const Value('Routine B'),
+            IntervalSeconds: const Value(3600),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+          ),
+        );
+
+        final since = DateTime(2026, 6, 1, 6, 0, 0);
+
+        // 0 matching rows initially.
+        expect(
+          await db.countDismissalsSince(routineId: routineA, since: since),
+          equals(0),
+        );
+
+        // Non-matching rows that must stay excluded:
+        // 1. Before `since`
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineA),
+            Timestamp: Value(since.subtract(const Duration(seconds: 1))),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Dismiss.index),
+          ),
+        );
+        // 2. Soft-deleted dismissal at/after `since`
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineA),
+            Timestamp: Value(since.add(const Duration(minutes: 5))),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Dismiss.index),
+            Deleted: const Value(true),
+          ),
+        );
+        // 3. Different action types (Snooze, Skip, Ring) for routineA
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineA),
+            Timestamp: Value(since.add(const Duration(minutes: 10))),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Snooze.index),
+          ),
+        );
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineA),
+            Timestamp: Value(since.add(const Duration(minutes: 11))),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Skip.index),
+          ),
+        );
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineA),
+            Timestamp: Value(since.add(const Duration(minutes: 12))),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Ring.index),
+          ),
+        );
+        // 4. Dismissal belonging to routineB
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineB),
+            Timestamp: Value(since.add(const Duration(minutes: 15))),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Dismiss.index),
+          ),
+        );
+
+        expect(
+          await db.countDismissalsSince(routineId: routineA, since: since),
+          equals(0),
+        );
+        expect(
+          await db.countDismissalsSince(routineId: routineB, since: since),
+          equals(1),
+        );
+
+        // Exactly 1 matching row (at exact boundary `since`).
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineA),
+            Timestamp: Value(since),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Dismiss.index),
+          ),
+        );
+        expect(
+          await db.countDismissalsSince(routineId: routineA, since: since),
+          equals(1),
+        );
+
+        // Many matching rows.
+        for (var i = 1; i <= 5; i++) {
+          await db.insertLogEntry(
+            LogEntriesCompanion(
+              RoutineId: Value(routineA),
+              Timestamp: Value(since.add(Duration(hours: i))),
+              LogActionTypeCode: Value(LogActionTypeCodeEnum.Dismiss.index),
+            ),
+          );
+        }
+        expect(
+          await db.countDismissalsSince(routineId: routineA, since: since),
+          equals(6),
+        );
+      },
+    );
+
+    test(
+      'getActiveRoutinesWithStates joins active routines with live states and handles missing/deleted states',
+      () async {
+        final nextTime = DateTime(2026, 6, 1, 9, 30, 0);
+
+        // 1. Active routine WITH live state.
+        final withStateId = await db.insertRoutineWithInitialState(
+          routine: RoutinesCompanion(
+            Name: const Value('Active With State'),
+            IntervalSeconds: const Value(3600),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+            IsActive: const Value(true),
+          ),
+          nextTriggerTime: nextTime,
+        );
+
+        // 2. Active routine WITHOUT any state row.
+        final withoutStateId = await db.insertRoutine(
+          RoutinesCompanion(
+            Name: const Value('Active Without State'),
+            IntervalSeconds: const Value(7200),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+            IsActive: const Value(true),
+          ),
+        );
+
+        // 3. Active routine with a soft-deleted state row -> state should be null.
+        final deletedStateId = await db.insertRoutine(
+          RoutinesCompanion(
+            Name: const Value('Active Deleted State'),
+            IntervalSeconds: const Value(5400),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+            IsActive: const Value(true),
+          ),
+        );
+        await db.insertRoutineState(
+          RoutineStatesCompanion(
+            RoutineId: Value(deletedStateId),
+            NextTriggerTime: Value(nextTime),
+            Deleted: const Value(true),
+          ),
+        );
+
+        // 4. Inactive routine WITH state -> MUST be excluded.
+        await db.insertRoutineWithInitialState(
+          routine: RoutinesCompanion(
+            Name: const Value('Inactive Routine'),
+            IntervalSeconds: const Value(3600),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+            IsActive: const Value(false),
+          ),
+          nextTriggerTime: nextTime,
+        );
+
+        // 5. Soft-deleted routine -> MUST be excluded.
+        final softDeletedId = await db.insertRoutineWithInitialState(
+          routine: RoutinesCompanion(
+            Name: const Value('Deleted Routine'),
+            IntervalSeconds: const Value(3600),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+            IsActive: const Value(true),
+          ),
+          nextTriggerTime: nextTime,
+        );
+        await db.softDeleteRoutine(softDeletedId);
+
+        final results = await db.getActiveRoutinesWithStates();
+        final plainActive = await db.getActiveRoutines();
+
+        // Ordering and routine set match getActiveRoutines() identically.
+        expect(
+          results.map((e) => e.routine.Id).toList(),
+          equals(plainActive.map((r) => r.Id).toList()),
+        );
+        expect(
+          results.map((e) => e.routine.Id).toList(),
+          equals([withStateId, withoutStateId, deletedStateId]),
+        );
+
+        final byId = {for (final entry in results) entry.routine.Id: entry};
+        expect(byId[withStateId]!.state, isNotNull);
+        expect(byId[withStateId]!.state!.RoutineId, equals(withStateId));
+        expect(byId[withStateId]!.state!.NextTriggerTime, equals(nextTime));
+        expect(byId[withoutStateId]!.state, isNull);
+        expect(byId[deletedStateId]!.state, isNull);
       },
     );
   });
