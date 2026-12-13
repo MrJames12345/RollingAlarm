@@ -699,11 +699,16 @@ This app does **not** use `the-good-library`. It is a standalone Flutter Android
 
 ### Everyday run
 
+Root `.bat` scripts delegate to the shared mobile toolchain in `../the-good-library/appScripts/mobile/` (with concurrency-safe `.dart_tool/jc_android_build.lock` locking and isolated per-device APKs/dills under `.dart_tool/mobile_run/` so emulator and physical phone can run simultaneously):
+
 ```bat
-run.bat
+run.bat             :: Alias to runEmulator.bat (default Modern_Phone; supports samsung, Modern_Phone, etc.)
+runEmulator.bat     :: Auto-reuses/boots emulator and launches flutter run
+runPhysical.bat     :: Auto-detects physical phone (prefers SM-S938B) and launches flutter run
+buildToDrive.bat    :: Builds release APK to G:\My Drive\#Synced\Dev\APK\YYYYMMDD_HHMM_RollingAlarm.apk
 ```
 
-Optional first argument selects an AVD name (`samsung`, `Modern_Phone`, `Old_Small_Phone`, `Tablet_Device`, `MyResizable`, or a custom AVD). Extra args are forwarded to `flutter run`.
+`gitPush.mjs` also triggers `buildToDrive` detached in the background (logged to `.logs/buildToDrive_output.txt`) whenever commits are pushed; pass `--skip-build-to-drive` to skip.
 
 Or directly:
 
@@ -727,13 +732,14 @@ After changing tables:
 dart run build_runner build
 ```
 
-### Release bundle
+### Release bundle & signing
 
 ```bat
-flutter build appbundle --release
+buildRelease.bat goog_YOUR_PRODUCTION_ANDROID_KEY   :: Validates keystore + RevenueCat key, runs flutter analyze, builds signed .aab, copies RollingAlarm_<version>.aab to Desktop (pass --run-tests to include flutter test, --no-desktop-copy to skip Desktop copy)
+ensureUploadKeystore.bat                            :: Idempotently verifies android/key.properties + keystore and writes SHA-256/SHA-1 fingerprints to .logs/upload_keystore_fingerprints.json
 ```
 
-Output: `build\app\outputs\bundle\release\app-release.aab`  
+Raw Flutter build output: `build\app\outputs\bundle\release\app-release.aab`  
 `android/app/build.gradle.kts` reads `versionCode` / `versionName` from `pubspec.yaml`'s `version: name+code`.
 
 ### Helper scripts

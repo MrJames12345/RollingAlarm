@@ -48,4 +48,9 @@ app.*.map.json
 /android/key.properties
 **/*.jks
 **/*.keystore
+
+# Local build/runtime logs & local env files
+.logs/
+.env*
+!.env*.template
 to_speak.txt
