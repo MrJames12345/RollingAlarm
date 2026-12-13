@@ -702,10 +702,11 @@ This app does **not** use `the-good-library`. It is a standalone Flutter Android
 Root `.bat` scripts delegate to the shared mobile toolchain in `../the-good-library/appScripts/mobile/` (with concurrency-safe `.dart_tool/jc_android_build.lock` locking and isolated per-device APKs/dills under `.dart_tool/mobile_run/` so emulator and physical phone can run simultaneously):
 
 ```bat
-run.bat             :: Alias to runEmulator.bat (default Modern_Phone; supports samsung, Modern_Phone, etc.)
-runEmulator.bat     :: Auto-reuses/boots emulator and launches flutter run
-runPhysical.bat     :: Auto-detects physical phone (prefers SM-S938B) and launches flutter run
-buildToDrive.bat    :: Builds release APK to G:\My Drive\#Synced\Dev\APK\YYYYMMDD_HHMM_RollingAlarm.apk
+run.bat              :: Alias to runEmulator.bat (default Modern_Phone; supports samsung, Modern_Phone, etc.)
+runEmulator.bat      :: Auto-reuses/boots emulator and launches flutter run
+runPhysical.bat      :: Auto-detects physical phone (prefers SM-S938B) and launches flutter run
+buildToDrive.bat     :: Builds release APK to G:\My Drive\#Synced\Dev\APK\YYYYMMDD_HHMM_RollingAlarm.apk
+playScreenshots.bat  :: Captures raw Play Store screenshots (phone, 7", 10") & composites captioned frames via mobileScripts.config.json
 ```
 
 `gitPush.mjs` also triggers `buildToDrive` detached in the background (logged to `.logs/buildToDrive_output.txt`) whenever commits are pushed; pass `--skip-build-to-drive` to skip.
@@ -746,10 +747,10 @@ Raw Flutter build output: `build\app\outputs\bundle\release\app-release.aab`
 
 | Script | Purpose |
 | --- | --- |
-| `scripts/run_screenshot_flow.ps1` | Screenshot automation flow |
+| `scripts/run_screenshot_flow.ps1` | QA integration screenshot automation flow |
 | `scripts/run_integration_tests.ps1` | Orchestrates integration / Patrol |
-| `scripts/pull_screenshots.ps1` | Pull device screenshots |
-| `scripts/capture_play_screenshots.sh` | Play Store screenshot capture |
+| `scripts/pull_screenshots.ps1` | Pull device QA screenshots |
+| `playScreenshots.bat` | Play Store screenshot capture + captioning (`../the-good-library/appScripts/mobile/playScreenshots.mjs`, configured in `mobileScripts.config.json`) |
 | `scripts/record_permission_demos.sh` | Record Play Console permission demos |
 | `scripts/adb_grant_exact_alarm.ps1` | Grant exact alarm for testing |
 | `scripts/_gen_branding.py` | Branding asset helper |

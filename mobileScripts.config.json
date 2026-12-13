@@ -1,0 +1,104 @@
+{
+  "playScreenshots": {
+    "target": "lib/main_screenshots.dart",
+    "readyMarker": "RA_SCREENSHOT_READY",
+    "rawDir": "screenshots/play_store",
+    "captionedDir": "screenshots/play_store_captioned",
+    "settleWaitSeconds": 1,
+    "readyTimeoutSeconds": 60,
+    "pinClock": true,
+    "clockTime": "07:00",
+    "demoStatusBar": {
+      "enabled": true,
+      "clock": "0700",
+      "batteryLevel": 100,
+      "showAlarmIcon": true,
+      "hideNotifications": true
+    },
+    "permissions": [
+      "android.permission.POST_NOTIFICATIONS"
+    ],
+    "appOps": [
+      "SCHEDULE_EXACT_ALARM",
+      "SYSTEM_ALERT_WINDOW",
+      "USE_FULL_SCREEN_INTENT"
+    ],
+    "batteryWhitelist": true,
+    "theme": {
+      "bgCanvas": "#0C0F12",
+      "surfaceBezel": "#161B21",
+      "borderRim": "#26303B",
+      "inkPrimary": "#E8EEF2",
+      "inkMuted": "#8B9AAB",
+      "defaultAccent": "#2EC4A6",
+      "accents": {
+        "sageTeal": "#2EC4A6",
+        "softCoral": "#FF5A4E"
+      },
+      "fontsDir": "assets/fonts",
+      "fonts": {
+        "eyebrow": "Inter-SemiBold.ttf",
+        "headline": "Inter-Bold.ttf",
+        "subcaption": "Inter-Medium.ttf"
+      }
+    },
+    "scenes": [
+      {
+        "id": "01_dashboard",
+        "route": "/dashboard",
+        "eyebrow": "TRUE ROLLING INTERVALS",
+        "headline": "Next Alarm Rolls From Dismissal",
+        "subcaption": "Medication spacing · FIFO 8/6 swings · Daily caps",
+        "accent": "sageTeal"
+      },
+      {
+        "id": "02_alarm_ringing",
+        "route": "/ringing",
+        "eyebrow": "FULL-SCREEN LOCK-SCREEN WAKE",
+        "headline": "Wakes Over Your Lock Screen",
+        "subcaption": "Tactile dismiss & snooze sliders · Never missed",
+        "accent": "softCoral"
+      },
+      {
+        "id": "03_routine_editor",
+        "route": "/editor",
+        "eyebrow": "BUILT FOR REAL SCHEDULES",
+        "headline": "FIFO Swings, Daily Caps & Intervals",
+        "subcaption": "8/6, 2/1 & 4-on-4-off rosters with auto R&R parking",
+        "accent": "sageTeal"
+      },
+      {
+        "id": "04_routine_summary",
+        "route": "/summary",
+        "eyebrow": "AT-A-GLANCE CONTROL",
+        "headline": "Live Cycle & Ring Budget",
+        "subcaption": "Pause, skip, adjust today's cap & share RA1: presets",
+        "accent": "sageTeal"
+      },
+      {
+        "id": "05_alarm_logs",
+        "route": "/logs",
+        "eyebrow": "DOCTOR & CAREGIVER READY",
+        "headline": "Printable PDF Adherence Logs",
+        "subcaption": "Timestamped dismissals, snoozes, skips & mute history",
+        "accent": "sageTeal"
+      },
+      {
+        "id": "06_settings",
+        "route": "/settings",
+        "eyebrow": "BUILT TO RING EVERY TIME",
+        "headline": "OEM Battery & Volume Controls",
+        "subcaption": "Guided alarm setup for Samsung, Xiaomi, Oppo & Vivo",
+        "accent": "sageTeal"
+      },
+      {
+        "id": "07_paywall",
+        "route": "/paywall",
+        "eyebrow": "ZERO ADS · ZERO ACCOUNTS",
+        "headline": "100% Offline · Optional Lifetime Pro",
+        "subcaption": "Core routines free forever · One-time Lifetime or flexible plans",
+        "accent": "sageTeal"
+      }
+    ]
+  }
+}

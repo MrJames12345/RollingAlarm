@@ -1,5 +1,7 @@
 /// Google Play Store screenshot entry point. Never shipped: release builds use
-/// `lib/main.dart`. Built and driven by `scripts/capture_play_screenshots.sh`.
+/// `lib/main.dart`. Built and driven by `playScreenshots.bat` (delegating to
+/// `../the-good-library/appScripts/mobile/playScreenshots.mjs`, configured in
+/// `mobileScripts.config.json`).
 ///
 /// Every launch wipes the database and preferences, seeds a fixed set of demo
 /// routines and log history relative to the current clock, then opens the
