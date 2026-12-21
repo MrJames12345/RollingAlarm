@@ -92,7 +92,13 @@ class _ImportRoutinesDialogState extends State<_ImportRoutinesDialog> {
     try {
       final clip = await Clipboard.getData(Clipboard.kTextPlain);
       if (!mounted || _controller.text.trim().isNotEmpty) return;
-      final token = RA_ExportService.tryExtractValidPreset(clip?.text);
+      final clipText = clip?.text;
+      if (clipText == null ||
+          clipText.isEmpty ||
+          clipText.length > RA_ExportService.maxPayloadBytes) {
+        return;
+      }
+      final token = RA_ExportService.tryExtractValidPreset(clipText);
       if (token == null) return;
       setState(() {
         _controller.text = token;
@@ -109,9 +115,34 @@ class _ImportRoutinesDialogState extends State<_ImportRoutinesDialog> {
     super.dispose();
   }
 
+  void _showImportFailedSnackBar() {
+    if (!widget.hostContext.mounted) return;
+    ScaffoldMessenger.of(widget.hostContext).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: RA_ColourStyles.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: RA_ShapeStyles.largeBorderRadius,
+          side: BorderSide(color: RA_ShapeStyles.idleSurfaceBorder),
+        ),
+        content: Text(
+          'Import failed. Check the RA1 code or preset link and try again.',
+          style: RA_TextStyles.smallFont.copyWith(
+            color: RA_ColourStyles.softCoral,
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _submit() async {
     if (_importing) return;
-    final text = _controller.text.trim();
+    final rawText = _controller.text;
+    if (rawText.length > RA_ExportService.maxPayloadBytes) {
+      _showImportFailedSnackBar();
+      return;
+    }
+    final text = rawText.trim();
     if (text.isEmpty) return;
     _importing = true;
     try {
@@ -120,23 +151,7 @@ class _ImportRoutinesDialogState extends State<_ImportRoutinesDialog> {
         Navigator.pop(context);
       }
     } catch (_) {
-      if (!widget.hostContext.mounted) return;
-      ScaffoldMessenger.of(widget.hostContext).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: RA_ColourStyles.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: RA_ShapeStyles.largeBorderRadius,
-            side: BorderSide(color: RA_ShapeStyles.idleSurfaceBorder),
-          ),
-          content: Text(
-            'Import failed. Check the RA1 code or preset link and try again.',
-            style: RA_TextStyles.smallFont.copyWith(
-              color: RA_ColourStyles.softCoral,
-            ),
-          ),
-        ),
-      );
+      _showImportFailedSnackBar();
     } finally {
       _importing = false;
     }

@@ -1028,6 +1028,63 @@ void main() {
     );
 
     testWidgets(
+      'RA_showImportDialog ignores oversized clipboard payloads without freezing or prefilling',
+      (tester) async {
+        final db = RA_Database.forTesting(NativeDatabase.memory());
+        final hugeClipboard =
+            'RA1:${'A' * (RA_ExportService.maxPayloadBytes + 1024)}';
+
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+              if (call.method == 'Clipboard.getData') {
+                return <String, Object?>{'text': hugeClipboard};
+              }
+              return null;
+            });
+        addTearDown(() {
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              .setMockMethodCallHandler(SystemChannels.platform, null);
+        });
+
+        try {
+          late BuildContext hostCtx;
+          await tester.pumpWidget(
+            _wrapApp(
+              overrides: [RA_DatabaseProvider.overrideWithValue(db)],
+              home: Scaffold(
+                body: Builder(
+                  builder: (ctx) {
+                    hostCtx = ctx;
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+
+          unawaited(
+            RA_showImportDialog(
+              hostCtx,
+              onImport: (text) async => true,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+
+          expect(
+            find.textContaining('Preset detected from clipboard'),
+            findsNothing,
+          );
+          final textField = tester.widget<TextField>(find.byType(TextField));
+          expect(textField.controller?.text ?? '', isEmpty);
+        } finally {
+          await _disposeWidgetTree(tester, db);
+        }
+      },
+    );
+
+    testWidgets(
       'SettingsPage exposes Manufacturer Battery Guide and Rate Rolling Alarm actions',
       (tester) async {
         final db = RA_Database.forTesting(NativeDatabase.memory());

@@ -149,7 +149,8 @@ Future<void> _importSharedPreset(
       final incomingCount = rawRoutines.length;
       final db = ref.read(RA_DatabaseProvider);
 
-      if (!ref.read(IsProProvider) && incomingCount > 0) {
+      var isPro = ref.read(IsProProvider);
+      if (!isPro && incomingCount > 0) {
         final existingLiveCount = await db.countLiveRoutines();
         if (existingLiveCount + incomingCount >
             RA_PurchaseService.freeRoutineLimit) {
@@ -159,10 +160,15 @@ Future<void> _importSharedPreset(
             featureTrigger: 'Import unlimited routines & backups with Pro',
           );
           if (!unlocked || !context.mounted) return false;
+          isPro = true;
         }
       }
 
-      final importedIds = await RA_ExportService.importFromBase64(db, text);
+      final importedIds = await RA_ExportService.importFromBase64(
+        db,
+        text,
+        isPro: isPro || ref.read(IsProProvider),
+      );
       importedCount = importedIds.length;
       await _scheduleImportedRoutines(db, importedIds, dbPath: dbPath);
       return true;

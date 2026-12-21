@@ -5,7 +5,9 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rolling_alarm/database/database.dart';
 import 'package:rolling_alarm/enums/drift_compensation_type_code.dart';
+import 'package:rolling_alarm/models/alarm_sound.dart';
 import 'package:rolling_alarm/services/daily_ring_limit.dart';
+import 'package:rolling_alarm/services/purchase.dart';
 import 'package:rolling_alarm/services/swing_roster.dart';
 import 'package:rolling_alarm/services/weekday_schedule.dart';
 import 'package:rolling_alarm/utils.dart';
@@ -250,7 +252,30 @@ class RA_ExportService {
   /// `RA1:` block), returns the first candidate that decodes as valid `RA1:`
   /// JSON; otherwise returns the first syntactic candidate so callers report a
   /// descriptive [FormatException]. Returns `null` when no `RA1:` token exists.
+  static const String _bundledDefaultSource = 'ra-asset:default_alarm';
+  static const String _defaultRingtoneKey = 'default_ringtone';
+  static const String _silentKey = 'silent';
+
+  static const Set<String> _freeContentAuthorities = {
+    'media',
+    'settings',
+  };
+
+  static const Set<String> _proContentAuthorities = {
+    'media',
+    'settings',
+    'com.android.providers.media.documents',
+    'com.android.externalstorage.documents',
+    'com.casellaweb.rolling_alarm.fileprovider',
+  };
+
+  static final RegExp _digitsOnlyPattern = RegExp(r'^\d+$');
+  static final RegExp _controlOrWhitespacePattern = RegExp(
+    r'[\s\x00-\x1F\x7F]',
+  );
+
   static String? extractRa1Token(String rawInput) {
+    if (rawInput.length > maxPayloadBytes) return null;
     final trimmed = rawInput.trim();
     if (trimmed.isEmpty) return null;
 
@@ -387,7 +412,12 @@ class RA_ExportService {
   /// decodable Rolling Alarm preset, or `null` otherwise (used for clipboard
   /// auto-detect in `RA_showImportDialog`).
   static String? tryExtractValidPreset(String? rawInput) {
-    if (rawInput == null || rawInput.trim().isEmpty) return null;
+    if (rawInput == null ||
+        rawInput.isEmpty ||
+        rawInput.length > maxPayloadBytes) {
+      return null;
+    }
+    if (rawInput.trim().isEmpty) return null;
     try {
       final token = extractRa1Token(rawInput);
       if (token == null) return null;
@@ -572,12 +602,98 @@ class RA_ExportService {
     return raw.clamp(minSnoozeSeconds, maxSnoozeSeconds);
   }
 
+  static bool _isSafeImportedContentUri(
+    String rawUri, {
+    required bool allowCustomProviders,
+  }) {
+    final trimmed = rawUri.trim();
+    if (trimmed.isEmpty || _controlOrWhitespacePattern.hasMatch(trimmed)) {
+      return false;
+    }
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null ||
+        uri.scheme.toLowerCase() != 'content' ||
+        !uri.hasAuthority ||
+        uri.hasPort) {
+      return false;
+    }
+    if (uri.userInfo.isNotEmpty &&
+        !_digitsOnlyPattern.hasMatch(uri.userInfo)) {
+      return false;
+    }
+    if (uri.path.isEmpty) return false;
+    final host = uri.host.toLowerCase();
+    final allowed = allowCustomProviders
+        ? _proContentAuthorities
+        : _freeContentAuthorities;
+    return allowed.contains(host);
+  }
+
+  /// Sanitizes an imported `AudioUri` value from an `RA1:` payload.
+  ///
+  /// Strips remote schemes (`http://`, `https://`, `rtsp://`, `ftp://`,
+  /// `javascript:`), arbitrary `file://` paths, and untrusted third-party
+  /// `content://` authorities to `null` (bundled default tone). When [isPro] is
+  /// false, Pro-only custom local audio URIs are also reset to `null`.
+  static String? sanitizeAudioUri(String? raw, {required bool isPro}) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    if (trimmed == _defaultRingtoneKey ||
+        trimmed == _bundledDefaultSource ||
+        trimmed == _silentKey) {
+      return trimmed;
+    }
+
+    if (trimmed.startsWith('{')) {
+      try {
+        final Object? decoded = jsonDecode(trimmed);
+        if (decoded is! Map<Object?, Object?>) return null;
+        final source = decoded['source'];
+        if (source is! String) return null;
+        switch (source) {
+          case 'silent':
+            return RA_AlarmSound.silent.encode();
+          case 'default':
+            return null;
+          case 'device':
+            final uri = decoded['uri'];
+            if (uri is! String) return null;
+            if (!_isSafeImportedContentUri(uri, allowCustomProviders: false)) {
+              return null;
+            }
+            return trimmed;
+          case 'local':
+            if (!isPro) return null;
+            final uri = decoded['uri'];
+            if (uri is! String) return null;
+            if (!_isSafeImportedContentUri(uri, allowCustomProviders: true)) {
+              return null;
+            }
+            return trimmed;
+          default:
+            return null;
+        }
+      } catch (_) {
+        return null;
+      }
+    }
+
+    if (_isSafeImportedContentUri(trimmed, allowCustomProviders: isPro)) {
+      return trimmed;
+    }
+    return null;
+  }
+
   /// Builds a validated, bounds-clamped [RoutinesCompanion] from one export map entry.
   ///
   /// Only known keys are read; any extra or legacy fields (for example
   /// MaxSnoozes, AutoSnoozeOnIgnore, IntervalHours) are ignored or folded into
   /// current columns. Absent fields receive the same defaults as a new routine.
-  static RoutinesCompanion _routineCompanionFromMap(Map<String, Object?> r) {
+  /// When [isPro] is false, Pro-only fields are reset to their free defaults.
+  static RoutinesCompanion _routineCompanionFromMap(
+    Map<String, Object?> r, {
+    required bool isPro,
+  }) {
     final trimmedName = _readString(r, 'Name')?.trim() ?? '';
     final String safeName;
     if (trimmedName.isEmpty) {
@@ -613,11 +729,18 @@ class RA_ExportService {
       maxCycleDays,
     );
     final bool hasCompleteSwing = rawCycleOn > 0 && rawCycleOff > 0;
-    final int cycleOnDays = hasCompleteSwing ? rawCycleOn : 0;
-    final int cycleOffDays = hasCompleteSwing ? rawCycleOff : 0;
+    final bool allowSwing =
+        hasCompleteSwing &&
+        (isPro ||
+            RA_SwingRosterSchedule.isFreeCyclePair(
+              cycleOnDays: rawCycleOn,
+              cycleOffDays: rawCycleOff,
+            ));
+    final int cycleOnDays = allowSwing ? rawCycleOn : 0;
+    final int cycleOffDays = allowSwing ? rawCycleOff : 0;
     final rawAnchor = _readInt(r, 'CycleAnchorEpochDay');
     final int? cycleAnchorEpochDay;
-    if (hasCompleteSwing) {
+    if (allowSwing) {
       final candidateAnchor =
           rawAnchor ?? RA_SwingRosterSchedule.localEpochDay(DateTime.now());
       cycleAnchorEpochDay = candidateAnchor.clamp(
@@ -629,14 +752,22 @@ class RA_ExportService {
     }
 
     final rawCompensation = _readInt(r, 'DriftCompensationTypeCode');
-    final compensationCode =
+    final parsedCompensation =
         (rawCompensation != null &&
             rawCompensation >= 0 &&
             rawCompensation < DriftCompensationTypeCodeEnum.values.length)
         ? rawCompensation
         : DriftCompensationTypeCodeEnum.ActualDismissal.index;
+    final compensationCode =
+        (!isPro &&
+            parsedCompensation ==
+                DriftCompensationTypeCodeEnum.InitialRing.index)
+        ? DriftCompensationTypeCodeEnum.ActualDismissal.index
+        : parsedCompensation;
 
     final volume = (_readInt(r, 'Volume') ?? 50).clamp(minVolume, maxVolume);
+    final fadeIn = isPro ? (_readBool(r, 'FadeIn') ?? false) : false;
+    final audioUri = sanitizeAudioUri(_readString(r, 'AudioUri'), isPro: isPro);
 
     return RoutinesCompanion(
       Name: Value(safeName),
@@ -653,8 +784,8 @@ class RA_ExportService {
       ShowPreview: Value(_readBool(r, 'ShowPreview') ?? true),
       Vibrate: Value(_readBool(r, 'Vibrate') ?? true),
       Volume: Value(volume),
-      FadeIn: Value(_readBool(r, 'FadeIn') ?? false),
-      AudioUri: Value(_readString(r, 'AudioUri')),
+      FadeIn: Value(fadeIn),
+      AudioUri: Value(audioUri),
       IsActive: Value(_readBool(r, 'IsActive') ?? true),
     );
   }
@@ -664,14 +795,29 @@ class RA_ExportService {
   /// Every imported routine also gets a [RoutineStates] row seeded the same
   /// way a freshly created routine is scheduled (day start when the daily
   /// cap is on, otherwise one interval out, deferred to active swing & weekday).
+  ///
+  /// When [isPro] is false (the secure default), enforces
+  /// [RA_PurchaseService.freeRoutineLimit] and resets Pro-only fields to their
+  /// free defaults.
   static Future<List<int>> importFromBase64(
     RA_Database db,
-    String exportString,
-  ) async {
+    String exportString, {
+    bool isPro = false,
+  }) async {
     final payload = decodeExportString(exportString);
     final rawRoutines = payload['routines'];
     if (rawRoutines is! List<Object?>) {
       throw const FormatException('Missing or invalid "routines" field');
+    }
+
+    if (!isPro && rawRoutines.isNotEmpty) {
+      final existingLiveCount = await db.countLiveRoutines();
+      if (existingLiveCount + rawRoutines.length >
+          RA_PurchaseService.freeRoutineLimit) {
+        throw const FormatException(
+          'Free plan allows up to ${RA_PurchaseService.freeRoutineLimit} routines. Unlock Pro to import more.',
+        );
+      }
     }
 
     final importedIds = <int>[];
@@ -682,7 +828,7 @@ class RA_ExportService {
         );
       }
       final r = Map<String, Object?>.from(item);
-      final companion = _routineCompanionFromMap(r);
+      final companion = _routineCompanionFromMap(r, isPro: isPro);
       final intervalSeconds = companion.IntervalSeconds.value;
       final now = DateTime.now();
       final nextTrigger = RA_DailyRingLimit.initialTriggerTime(

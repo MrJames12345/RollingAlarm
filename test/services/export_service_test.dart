@@ -53,6 +53,7 @@ void main() {
         final importedIds = await RA_ExportService.importFromBase64(
           db2,
           exportString,
+          isPro: true,
         );
         expect(importedIds.length, equals(1));
 
@@ -346,6 +347,7 @@ void main() {
           final importedIds = await RA_ExportService.importFromBase64(
             db2,
             singleCode,
+            isPro: true,
           );
           final imported = await db2.getRoutineById(importedIds.single);
           expect(imported.CycleOnDays, equals(8));
@@ -377,6 +379,7 @@ void main() {
           final clampedIds = await RA_ExportService.importFromBase64(
             db2,
             clampedEncoded,
+            isPro: true,
           );
           final high = await db2.getRoutineById(clampedIds[0]);
           expect(high.CycleOnDays, equals(60));
@@ -441,7 +444,11 @@ void main() {
 
         // 1. Direct URL paste
         expect(RA_ExportService.tryExtractValidPreset(url), equals(code));
-        final fromUrl = await RA_ExportService.importFromBase64(db, url);
+        final fromUrl = await RA_ExportService.importFromBase64(
+          db,
+          url,
+          isPro: true,
+        );
         expect(fromUrl, hasLength(1));
 
         // 2. URL with unencoded '+' turned into space + extra UTM params
@@ -451,6 +458,7 @@ void main() {
         final fromSpacedUrl = await RA_ExportService.importFromBase64(
           db,
           urlWithSpaces,
+          isPro: true,
         );
         expect(fromSpacedUrl, hasLength(1));
 
@@ -462,6 +470,7 @@ void main() {
         final fromComment = await RA_ExportService.importFromBase64(
           db,
           redditComment,
+          isPro: true,
         );
         expect(fromComment, hasLength(1));
 
@@ -469,6 +478,7 @@ void main() {
         final fromMessage = await RA_ExportService.importFromBase64(
           db,
           message,
+          isPro: true,
         );
         expect(fromMessage, hasLength(1));
 
@@ -568,6 +578,7 @@ void main() {
           final sharedIds = await RA_ExportService.importFromBase64(
             recipientDb,
             sharedCode,
+            isPro: true,
           );
           final sharedImported = await recipientDb.getRoutineById(
             sharedIds.single,
@@ -583,6 +594,7 @@ void main() {
           final backupIds = await RA_ExportService.importFromBase64(
             recipientDb,
             backupCode,
+            isPro: true,
           );
           final backupImported = await recipientDb.getRoutineById(
             backupIds.single,
@@ -618,6 +630,7 @@ void main() {
           final hostileIds = await RA_ExportService.importFromBase64(
             recipientDb,
             hostileCode,
+            isPro: true,
           );
           final clamped = await recipientDb.getRoutineById(hostileIds[0]);
           expect(
@@ -674,6 +687,259 @@ void main() {
           manyRows.take(5).toList(),
         );
         expect(String.fromCharCodes(fallbackBytes.take(5)), equals('%PDF-'));
+      },
+    );
+
+    test(
+      'strips remote, arbitrary file://, and untrusted content:// AudioUri values on RA1 import',
+      () async {
+        final hostilePayload = {
+          'version': 11,
+          'routines': [
+            {
+              'Name': 'Remote HTTPS',
+              'IntervalSeconds': 3600,
+              'AudioUri': 'https://example.com/evil.mp3',
+            },
+            {
+              'Name': 'Remote HTTP JSON',
+              'IntervalSeconds': 3600,
+              'AudioUri': jsonEncode({
+                'v': 1,
+                'source': 'local',
+                'uri': 'http://attacker.invalid/track.mp3',
+                'label': 'Evil',
+              }),
+            },
+            {
+              'Name': 'Local File Traversal',
+              'IntervalSeconds': 3600,
+              'AudioUri': 'file:///etc/hosts',
+            },
+            {
+              'Name': 'Local File JSON',
+              'IntervalSeconds': 3600,
+              'AudioUri': jsonEncode({
+                'v': 1,
+                'source': 'local',
+                'uri': 'file:///etc/hosts',
+                'label': 'Hosts',
+              }),
+            },
+            {
+              'Name': 'Untrusted Content Provider',
+              'IntervalSeconds': 3600,
+              'AudioUri': 'content://com.evil.provider/audio/secret',
+            },
+            {
+              'Name': 'Spoofed Authority UserInfo',
+              'IntervalSeconds': 3600,
+              'AudioUri': 'content://evil.com@media/internal/audio/media/1',
+            },
+            {
+              'Name': 'Javascript Scheme',
+              'IntervalSeconds': 3600,
+              'AudioUri': 'javascript:alert(1)',
+            },
+            {
+              'Name': 'Safe Device Ringtone',
+              'IntervalSeconds': 3600,
+              'AudioUri': jsonEncode({
+                'v': 1,
+                'source': 'device',
+                'uri': 'content://media/internal/audio/media/27',
+                'label': 'Argon',
+              }),
+            },
+            {
+              'Name': 'Safe Pro Document Audio',
+              'IntervalSeconds': 3600,
+              'AudioUri': jsonEncode({
+                'v': 1,
+                'source': 'local',
+                'uri':
+                    'content://com.android.providers.media.documents/document/audio%3A123',
+                'label': 'Custom.mp3',
+              }),
+            },
+            {
+              'Name': 'Safe Bundled Marker',
+              'IntervalSeconds': 3600,
+              'AudioUri': 'ra-asset:default_alarm',
+            },
+          ],
+        };
+
+        final encoded =
+            'RA1:${base64Encode(utf8.encode(jsonEncode(hostilePayload)))}';
+        final ids = await RA_ExportService.importFromBase64(
+          db,
+          encoded,
+          isPro: true,
+        );
+        expect(ids, hasLength(10));
+
+        // First 7 hostile AudioUri entries must be stripped to null.
+        for (var i = 0; i < 7; i++) {
+          final routine = await db.getRoutineById(ids[i]);
+          expect(
+            routine.AudioUri,
+            isNull,
+            reason: 'Expected hostile AudioUri to be stripped for ${routine.Name}',
+          );
+        }
+
+        // Safe local/bundled formats remain intact for Pro imports.
+        final deviceRoutine = await db.getRoutineById(ids[7]);
+        expect(
+          deviceRoutine.AudioUri,
+          contains('content://media/internal/audio/media/27'),
+        );
+
+        final proDocRoutine = await db.getRoutineById(ids[8]);
+        expect(
+          proDocRoutine.AudioUri,
+          contains('com.android.providers.media.documents'),
+        );
+
+        final bundledRoutine = await db.getRoutineById(ids[9]);
+        expect(bundledRoutine.AudioUri, equals('ra-asset:default_alarm'));
+      },
+    );
+
+    test(
+      'non-Pro RA1 import resets Pro-only fields and enforces free routine count limit',
+      () async {
+        final anchorDay = RA_SwingRosterSchedule.localEpochDay(
+          DateTime(2026, 6, 1),
+        );
+        final proBypassPayload = {
+          'version': 11,
+          'routines': [
+            {
+              'Name': 'Crafted Pro Bypass',
+              'IntervalSeconds': 3600,
+              'CycleOnDays': 14,
+              'CycleOffDays': 7,
+              'CycleAnchorEpochDay': anchorDay,
+              'DriftCompensationTypeCode':
+                  DriftCompensationTypeCodeEnum.InitialRing.index,
+              'FadeIn': true,
+              'AudioUri': jsonEncode({
+                'v': 1,
+                'source': 'local',
+                'uri':
+                    'content://com.android.providers.media.documents/document/audio%3A123',
+                'label': 'PaidTone.mp3',
+              }),
+            },
+            {
+              'Name': 'Free 8/6 Swing',
+              'IntervalSeconds': 43200,
+              'CycleOnDays': 8,
+              'CycleOffDays': 6,
+              'CycleAnchorEpochDay': anchorDay,
+              'FadeIn': true,
+              'AudioUri': 'content://media/internal/audio/media/12',
+            },
+          ],
+        };
+        final encoded =
+            'RA1:${base64Encode(utf8.encode(jsonEncode(proBypassPayload)))}';
+
+        // Importing 2 routines into an empty DB is within the free limit (2),
+        // but all Pro-only fields must be reset to free defaults.
+        final ids = await RA_ExportService.importFromBase64(
+          db,
+          encoded,
+          isPro: false,
+        );
+        expect(ids, hasLength(2));
+
+        final downgraded = await db.getRoutineById(ids[0]);
+        expect(downgraded.CycleOnDays, equals(0));
+        expect(downgraded.CycleOffDays, equals(0));
+        expect(downgraded.CycleAnchorEpochDay, isNull);
+        expect(
+          downgraded.DriftCompensationTypeCode,
+          equals(DriftCompensationTypeCodeEnum.ActualDismissal.index),
+        );
+        expect(downgraded.FadeIn, isFalse);
+        expect(downgraded.AudioUri, isNull);
+
+        // Free 8/6 swing and free device ringtone are preserved, while FadeIn resets.
+        final freeSwing = await db.getRoutineById(ids[1]);
+        expect(freeSwing.CycleOnDays, equals(8));
+        expect(freeSwing.CycleOffDays, equals(6));
+        expect(freeSwing.CycleAnchorEpochDay, equals(anchorDay));
+        expect(freeSwing.FadeIn, isFalse);
+        expect(
+          freeSwing.AudioUri,
+          equals('content://media/internal/audio/media/12'),
+        );
+
+        // Attempting to import a 3rd routine while !isPro must fail and insert nothing.
+        final extraPayload = {
+          'version': 11,
+          'routines': [
+            {'Name': 'Third Routine', 'IntervalSeconds': 3600},
+          ],
+        };
+        final extraEncoded =
+            'RA1:${base64Encode(utf8.encode(jsonEncode(extraPayload)))}';
+        await expectLater(
+          () => RA_ExportService.importFromBase64(
+            db,
+            extraEncoded,
+            isPro: false,
+          ),
+          throwsA(isA<FormatException>()),
+        );
+        expect(await db.countLiveRoutines(), equals(2));
+
+        // Importing >2 routines in one payload into a fresh DB while !isPro fails atomically.
+        final freshDb = RA_Database.forTesting(NativeDatabase.memory());
+        try {
+          final threeRoutinePayload = {
+            'version': 11,
+            'routines': [
+              {'Name': 'One', 'IntervalSeconds': 3600},
+              {'Name': 'Two', 'IntervalSeconds': 3600},
+              {'Name': 'Three', 'IntervalSeconds': 3600},
+            ],
+          };
+          final threeEncoded =
+              'RA1:${base64Encode(utf8.encode(jsonEncode(threeRoutinePayload)))}';
+          await expectLater(
+            () => RA_ExportService.importFromBase64(
+              freshDb,
+              threeEncoded,
+              isPro: false,
+            ),
+            throwsA(isA<FormatException>()),
+          );
+          expect(await freshDb.countLiveRoutines(), equals(0));
+        } finally {
+          await freshDb.close();
+        }
+      },
+    );
+
+    test(
+      'oversized clipboard strings fail fast before regex extraction or base64 decoding',
+      () {
+        final multiMegabyteInput =
+            'https://casellaweb.com.au/rolling-alarm?preset=RA1:${'A' * (2 * 1024 * 1024)}';
+        final sw = Stopwatch()..start();
+        final extracted = RA_ExportService.extractRa1Token(multiMegabyteInput);
+        final detected = RA_ExportService.tryExtractValidPreset(
+          multiMegabyteInput,
+        );
+        sw.stop();
+
+        expect(extracted, isNull);
+        expect(detected, isNull);
+        expect(sw.elapsedMilliseconds, lessThan(100));
       },
     );
   });
