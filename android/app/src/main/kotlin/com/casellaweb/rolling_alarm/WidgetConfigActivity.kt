@@ -44,6 +44,20 @@ class WidgetConfigActivity : Activity() {
             return
         }
 
+        val widgetInfo = try {
+            AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)
+        } catch (_: Exception) {
+            null
+        }
+        val provider = widgetInfo?.provider
+        if (provider == null ||
+            provider.packageName != packageName ||
+            provider.className != RollingAlarmWidgetReceiver::class.java.name
+        ) {
+            finish()
+            return
+        }
+
         if (!isProUser() && countOtherConfiguredWidgets() >= FREE_WIDGET_LIMIT) {
             setContentView(buildProGateUi())
             return
