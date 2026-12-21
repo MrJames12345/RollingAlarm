@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import java.io.File
+import java.util.Locale
 
 /**
  * Single owner of alarm and device sound playback for the whole process.
@@ -33,6 +34,77 @@ object AlarmRingtonePlayer {
 
     private const val BUNDLED_DEFAULT_ASSET = "flutter_assets/assets/audio/default_alarm.mp3"
     private const val BUNDLED_DEFAULT_CACHE_NAME = "ra_default_alarm.mp3"
+
+    private val SAFE_CONTENT_AUTHORITIES = setOf(
+        "media",
+        "settings",
+        "com.android.providers.media.documents",
+        "com.android.externalstorage.documents",
+    )
+
+    private val BLOCKED_SCHEMES = setOf(
+        "http",
+        "https",
+        "rtsp",
+        "ftp",
+        "javascript",
+    )
+
+    /**
+     * Strict allowlist for audio playback sources so imported or malformed URIs
+     * can never trigger remote streaming, IP leakage, third-party content
+     * provider reads, or main-looper [MediaPlayer.prepare] ANRs.
+     */
+    fun isSafeLocalAudioSource(context: Context, source: String?): Boolean {
+        val trimmed = source?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed.any { it.isISOControl() }) return false
+        if (trimmed == BUNDLED_DEFAULT_SOURCE) return true
+
+        val uri = try {
+            Uri.parse(trimmed)
+        } catch (_: Exception) {
+            return false
+        }
+        val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
+        if (scheme in BLOCKED_SCHEMES) return false
+
+        return when (scheme) {
+            "content" -> {
+                if (uri.port != -1) return false
+                val userInfo = uri.userInfo
+                if (!userInfo.isNullOrEmpty() && !userInfo.all { it.isDigit() }) {
+                    return false
+                }
+                val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
+                if (host.isEmpty() || uri.path.isNullOrBlank()) return false
+                val appFileProvider = "${context.packageName.lowercase(Locale.ROOT)}.fileprovider"
+                host in SAFE_CONTENT_AUTHORITIES || host == appFileProvider
+            }
+            "file" -> {
+                if (!uri.authority.isNullOrEmpty()) return false
+                val path = uri.path
+                if (path.isNullOrBlank()) return false
+                try {
+                    val canonicalTarget = File(path).canonicalPath
+                    val allowedRoots = listOfNotNull(
+                        runCatching { context.filesDir?.canonicalPath }.getOrNull(),
+                        runCatching { context.cacheDir?.canonicalPath }.getOrNull(),
+                    )
+                    allowedRoots.any { root ->
+                        val prefix = if (root.endsWith(File.separator)) {
+                            root
+                        } else {
+                            root + File.separator
+                        }
+                        canonicalTarget.startsWith(prefix)
+                    }
+                } catch (_: Exception) {
+                    false
+                }
+            }
+            else -> false
+        }
+    }
 
     private var mediaPlayer: MediaPlayer? = null
     private var ringtone: Ringtone? = null
@@ -112,18 +184,23 @@ object AlarmRingtonePlayer {
         targetVolume: Float = 1f,
         fallbackToDefault: Boolean = false,
     ): Boolean {
-        if (currentSource == uriString && currentUsage == usage && isPlayingInternal()) {
+        val ctx = context.applicationContext
+        val safeSource = if (isSafeLocalAudioSource(ctx, uriString)) {
+            uriString
+        } else {
+            BUNDLED_DEFAULT_SOURCE
+        }
+        if (currentSource == safeSource && currentUsage == usage && isPlayingInternal()) {
             return true
         }
         stop()
-        val ctx = context.applicationContext
         appContext = ctx
         val cappedTarget = targetVolume.coerceIn(0f, 1f)
         val initialGain = if (fadeInMs > 0L) 0f else cappedTarget
 
-        val candidates = mutableListOf(uriString)
+        val candidates = mutableListOf(safeSource)
         if (fallbackToDefault) {
-            if (uriString != BUNDLED_DEFAULT_SOURCE) candidates.add(BUNDLED_DEFAULT_SOURCE)
+            if (safeSource != BUNDLED_DEFAULT_SOURCE) candidates.add(BUNDLED_DEFAULT_SOURCE)
             candidates.add(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI.toString())
         }
 
@@ -142,7 +219,7 @@ object AlarmRingtonePlayer {
         }
         if (!started) return false
 
-        currentSource = uriString
+        currentSource = safeSource
         currentUsage = usage
         if (usage == AudioAttributes.USAGE_ALARM) requestFocus(ctx)
         if (fadeInMs > 0L) {
@@ -216,7 +293,7 @@ object AlarmRingtonePlayer {
         val player = MediaPlayer()
         return try {
             player.setAudioAttributes(audioAttributes(usage))
-            if (source == BUNDLED_DEFAULT_SOURCE) {
+            if (source == BUNDLED_DEFAULT_SOURCE || !isSafeLocalAudioSource(context, source)) {
                 setBundledDataSource(context, player)
             } else {
                 player.setDataSource(context, Uri.parse(source))
@@ -270,6 +347,9 @@ object AlarmRingtonePlayer {
         usage: Int,
         gain: Float,
     ): Boolean {
+        if (source == BUNDLED_DEFAULT_SOURCE || !isSafeLocalAudioSource(context, source)) {
+            return false
+        }
         val tone = try {
             RingtoneManager.getRingtone(context, Uri.parse(source))
         } catch (_: Exception) {

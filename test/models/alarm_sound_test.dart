@@ -83,5 +83,21 @@ void main() {
       expect(decoded.usesNativeRingtone, isTrue);
       expect(decoded.hasPlayableUri, isFalse);
     });
+
+    test('rejects remote http and https uris for playback', () {
+      const remoteLocal = RA_AlarmSound(
+        source: RA_AlarmSoundSource.localFile,
+        uri: 'https://example.com/evil.mp3',
+      );
+      expect(remoteLocal.hasPlayableUri, isFalse);
+      expect(remoteLocal.usesNativeRingtone, isFalse);
+
+      const remoteDevice = RA_AlarmSound(
+        source: RA_AlarmSoundSource.deviceSounds,
+        uri: 'http://example.com/evil.mp3',
+      );
+      expect(remoteDevice.hasPlayableUri, isFalse);
+      expect(remoteDevice.usesNativeRingtone, isFalse);
+    });
   });
 }

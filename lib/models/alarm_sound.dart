@@ -55,24 +55,21 @@ class RA_AlarmSound {
   /// True when [just_audio] can load [uri] directly.
   ///
   /// Device ringtone URIs are excluded; those need native [Ringtone] playback.
+  /// Remote network schemes (`http:`/`https:`) are strictly excluded.
   bool get hasPlayableUri {
     final value = uri?.trim() ?? '';
     if (value.isEmpty) return false;
     if (source == RA_AlarmSoundSource.deviceSounds) return false;
-    return value.startsWith('content:') ||
-        value.startsWith('file:') ||
-        value.startsWith('http:') ||
-        value.startsWith('https:');
+    final lower = value.toLowerCase();
+    return lower.startsWith('content:') || lower.startsWith('file:');
   }
 
   /// True when this sound should play through Android Ringtone, not just_audio.
   bool get usesNativeRingtone {
     if (source != RA_AlarmSoundSource.deviceSounds) return false;
     final value = uri?.trim() ?? '';
-    return value.startsWith('content:') ||
-        value.startsWith('file:') ||
-        value.startsWith('http:') ||
-        value.startsWith('https:');
+    final lower = value.toLowerCase();
+    return lower.startsWith('content:') || lower.startsWith('file:');
   }
 
   String encode() {
