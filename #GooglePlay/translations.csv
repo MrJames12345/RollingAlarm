@@ -1,30 +1,29 @@
 Locale,Title,Short Description,Full Description
-en-US,Rolling Alarm: Interval Alarm,Auto-repeat interval alarm & pill reminder. Next alarm rolls from dismissal!,"Quick Specs & Capabilities:
-• Core Function: True post-dismissal interval alarm clock (Next Alarm = Dismiss Time + Interval) with full-screen lock-screen wake.
-• Built For: Medication dose spacing, WA FIFO (8/6, 2/1) & nursing (4-on-4-off) swing rosters, caregiving checks, and ADHD routines.
-• Offline & Privacy: 100% offline on-device SQLite storage. Zero accounts, zero cloud sync, zero ads, and zero tracking.
-• Free vs. Pro: Free forever for up to 2 live routines, swing-roster presets (8/6 & 4-on-4-off), 1 home widget, and 7-day logs; optional Rolling Alarm Pro (Annual, Monthly, or one-time Lifetime unlock) adds unlimited routines/widgets, Classic Interval drift grid, custom audio/fade-in, 365-day logs, and printable PDF reports.
+en-US,Rolling Alarm: Interval Alarm,"Repeat-after-dismiss alarm for meds, FIFO swings & ADHD. Zero ads, 100% local.","Quick Specs & Capabilities:
+• Core Function: Repeat-after-dismiss interval alarm (Actual Dismissal: Now + Interval) plus Pro Initial Ring (Classic Interval) drift-absorbing grid, with native Android AlarmManager full-screen wake.
+• Built For: Medication dose spacing with Daily Ring Caps & Daytime Sleep-Cutoff Windows, WA FIFO (8/6, 2/1, 2/2) & nursing (4-on-4-off) swing rosters, caregiving checks, and ADHD routines.
+• Offline & Privacy: Zero wake-up ads, zero account, 100% offline SQLite storage, and zero tracking. No spam-filtered voice calls or cloud subscriptions.
+• Free vs. Pro: Free forever for 2 live routines, Daily Ring Caps & Sleep-Cutoff Windows, 8/6 & 4-on-4-off swing presets, 1 Glance home widget, free RA1: preset sharing, and 7-day logs; optional Rolling Alarm Pro (one-time Lifetime unlock, Annual, or Monthly) adds unlimited routines & widgets, Initial Ring mode, 2/1 & 2/2 custom cycles, custom audio/fade-in, 365-day logs, and printable PDF reports.
 
-Rolling Alarm is a calm, reliable, and completely ad-free interval alarm clock for Android built for dynamic routines. Unlike standard clock apps tied to fixed wall-clock times, Rolling Alarm runs on a true continuous loop: the exact moment you dismiss an alarm, the app automatically calculates and schedules the next one from your chosen interval.
+Rolling Alarm is a calm, local-first interval alarm clock for Android built for schedules that move with real life. Unlike fixed clock alarms that break when you sleep in, ad-heavy alarm apps, or spam-filtered voice-call reminders, Rolling Alarm runs natively on AlarmManager: the moment you dismiss an alarm, the next ring is calculated and scheduled from right then.
 
 Built for real-world schedules where timing shifts:
-• Medication Dose Intervals: Space pills every 4, 6, or 8 hours from when you actually took your last dose—never accidentally overlap doses after sleeping in.
-• WA FIFO & Nursing Swing Rosters: Automate 8/6, 2/1, 2/2, and 4-on-4-off swing cycles with automatic R&R off-swing parking and clean Day-Start resets.
-• ADHD Routine Loops: Anchor hydration, focus sprints, posture resets, and task transitions with persistent, full-screen alarm cues.
-• Caregiving & Patient Checks: Stay on top of feeds, comfort turns, and recurring check-ins with a clear timestamped record.
+• Medication Dose Spacing: Space pills every 4, 6, or 8 hours from when you took your last dose, backed by Daily Ring Caps and Daytime Sleep-Cutoff Windows so late morning doses never trigger 4 AM wakeups or accidental double-dosing.
+• WA FIFO & Nursing Swing Rosters: Automate 8/6, 2/1 (14/7), 2/2 (14/14), and 4-on-4-off swing cycles with automatic R&R off-swing parking and clean Day-Start resets.
+• ADHD Routine Loops: Anchor meds, hydration, focus sprints, and posture resets with full-screen wake cues and hard daily cutoffs.
+• Caregiving & Patient Checks: Track feeds, comfort turns, and recurring check-ins with a clear timestamped log.
 
 Key Features:
-• True Rolling Interval Schedule: Dismiss an alarm and your next trigger rolls forward automatically. Skip early, pause with frozen remaining time, or silently mute without losing your cycle count.
-• Automatic Swing-Roster Cycles: Set N-days-ON / M-days-OFF cycles (8/6, 2/1, 2/2, 4-on-4-off, or custom) that park silently during R&R and resume at your chosen Day Start Time.
-• 1-Tap Quick-Start Templates & Routine Sharing: Launch Medication, FIFO 8/6, Nursing 4/4, ADHD Focus, or Caregiver presets in seconds, and share routines freely via 1-tap RA1: preset links.
-• Daily Ring Caps & Overnight Day-Start Parking: Cap daily rings, choose enabled weekdays, and automatically park overnight schedules until your chosen Day Start Time.
-• Drift Compensation: Pick Actual Dismissal (next alarm rolls from dismissal) or Classic Interval (absorbs snooze time to hold your initial ring grid).
-• Home Screen Widgets & OEM Reliability Guide: Pin live countdown cards to your home screen and follow built-in battery-whitelist guides for Samsung, Xiaomi, Oppo, and Vivo.
-• Printable PDF Adherence Logs: Review timestamped dismissal, snooze, skip, and muted history, and export printable PDF reports for doctors or caregivers.
-• 100% Privacy-Focused & Ad-Free: Zero accounts, zero cloud sync, zero ads, and zero tracking. Every routine and log stays strictly on your device.
+• Actual Dismissal (Now + Interval) & Pro Initial Ring Modes: Roll your next alarm forward from dismissal, or enable Pro Initial Ring (Classic Interval) to absorb snooze time and hold a steady grid. Skip early, pause with frozen time, or mute silently without losing count.
+• Daily Ring Caps & Daytime Sleep-Cutoff Windows: Cap daily rings, choose active weekdays, and park overnight alarms cleanly until your chosen Day Start Time.
+• Automatic Swing-Roster Cycles: Run N-days-ON / M-days-OFF cycles (8/6, 2/1, 2/2, 4-on-4-off, or custom) that stay silent across R&R and wake automatically on fly-in morning.
+• Glance Home Widget & Free RA1: Preset Links: Pin live countdown cards to your home screen and share any routine freely with crewmates, family, or caregivers via an offline RA1: link.
+• Full-Screen AlarmManager & OEM Battery Checklist: Wakes over your lock screen with tactile dismiss and snooze sliders, plus a built-in Xiaomi, Samsung, OnePlus, Oppo, and Vivo OEM battery checklist so task killers never silence an alarm.
+• Printable PDF Adherence Logs: Review timestamped dismissal, snooze, skip, and mute history, and export printable PDF reports for doctors or caregivers.
+• Zero Wake-Up Ads, Zero Account, 100% Offline: No sign-up wall, no cloud sync, no wake-up ads, and zero tracking. Everything stays strictly on your device.
 
-Fair Pricing:
-Core rolling routines are free forever (up to 2 live routines, 8/6 & 4/4 swing presets, 1 home widget, 7-day logs, and free RA1: routine sharing). Upgrade optionally to Rolling Alarm Pro—Annual, Monthly, or one-time Lifetime unlock—for unlimited routines/widgets, 2/1 & custom swing cycles, Classic Interval drift grid, custom local audio, gentle fade-in, hardware volume-key controls, 365-day logs, and printable PDF reports."
+Fair, straightforward pricing:
+Start free forever with 2 live routines, Daily Ring Caps & Sleep-Cutoff Windows, 8/6 & 4-on-4-off presets, 1 Glance widget, free RA1: links, and 7-day logs. Upgrade optionally to Rolling Alarm Pro - including a single one-time Lifetime Pro unlock alongside Annual and Monthly plans - for unlimited routines and widgets, Initial Ring mode, custom 2/1 & 2/2 cycles, custom wake audio, gentle fade-in, 365-day logs, and printable PDF reports."
 es-ES,Alarma Rodante: Intervalos,Alarma por intervalos y pastillas. Tu próxima alarma se ajusta al descartarla.,"Especificaciones y Capacidades Rápidas:
 • Función Principal: Alarma real por intervalos tras descartar (Próxima Alarma = Hora de Descarte + Intervalo) con aviso a pantalla completa sobre el bloqueo.
 • Diseñada Para: Espaciado de dosis médicas, turnos rotativos FIFO (8/6, 2/1) y enfermería (4x4), cuidados de pacientes y rutinas TDAH.
