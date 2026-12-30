@@ -842,6 +842,7 @@ class _RoutineEditPageState extends ConsumerState<RoutineEditPage> {
                   controller: _nameController,
                   focusNode: _nameFocusNode,
                   autofocus: !_isEditing && widget.initialTemplate == null,
+                  textInputAction: TextInputAction.next,
                   label: 'Name',
                   placeholder: 'e.g. Morning Medication',
                   errorText: _nameError,
@@ -854,265 +855,270 @@ class _RoutineEditPageState extends ConsumerState<RoutineEditPage> {
                   },
                 ),
               ),
-            const SizedBox(height: RA_ShapeStyles.space24),
-            RA_FormSection(
-              label: 'Alarm sound',
-              child: Column(
-                children: [
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.sound,
-                    key: _soundFieldKey,
-                    child: RA_SoundField(
-                      value: _sound,
-                      onTap: () => unawaited(_pickSound()),
+              const SizedBox(height: RA_ShapeStyles.space24),
+              RA_FormSection(
+                label: 'Alarm sound',
+                child: Column(
+                  children: [
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.sound,
+                      key: _soundFieldKey,
+                      child: RA_SoundField(
+                        value: _sound,
+                        onTap: () => unawaited(_pickSound()),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.volume,
-                    key: _volumeFieldKey,
-                    child: RA_VolumeField(
-                      value: _volume,
-                      onChanged: _onVolumeChanged,
-                      enabled: !_sound.isSilent,
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.volume,
+                      key: _volumeFieldKey,
+                      child: RA_VolumeField(
+                        value: _volume,
+                        onChanged: _onVolumeChanged,
+                        enabled: !_sound.isSilent,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.fadeIn,
-                    key: _fadeInFieldKey,
-                    child: Opacity(
-                      opacity: _sound.isSilent ? 0.72 : 1,
-                      child: IgnorePointer(
-                        ignoring: _sound.isSilent,
-                        child: RA_Toggle(
-                          label: 'Fade in',
-                          value: _sound.isSilent ? false : _fadeIn,
-                          trailingBadge:
-                              !isPro && !_fadeIn ? const RA_ProBadge() : null,
-                          onChanged: (v) => unawaited(_onToggleFadeIn(v)),
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.fadeIn,
+                      key: _fadeInFieldKey,
+                      child: Opacity(
+                        opacity: _sound.isSilent ? 0.72 : 1,
+                        child: IgnorePointer(
+                          ignoring: _sound.isSilent,
+                          child: RA_Toggle(
+                            label: 'Fade in',
+                            value: _sound.isSilent ? false : _fadeIn,
+                            trailingBadge: !isPro && !_fadeIn
+                                ? const RA_ProBadge()
+                                : null,
+                            onChanged: (v) => unawaited(_onToggleFadeIn(v)),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.vibrate,
-                    key: _vibrateFieldKey,
-                    child: RA_Toggle(
-                      label: 'Vibrate',
-                      value: _vibrate,
-                      onChanged: (v) => setState(() => _vibrate = v),
-                    ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  RA_Button(
-                    text: 'Preview',
-                    isPrimary: false,
-                    onClick: () => unawaited(_previewAlarm()),
-                  ),
-                ],
-              ),
-            ),
-            _highlightTarget(
-              field: RoutineEditFieldEnum.interval,
-              key: _intervalFieldKey,
-              child: RA_FormSection(
-                label: 'Interval',
-                errorText: _intervalError,
-                child: RA_DurationField(
-                  label: 'Every',
-                  value: _interval,
-                  hasError: _intervalError != null,
-                  onChanged: (v) => setState(() => _interval = v),
-                ),
-              ),
-            ),
-            _highlightTarget(
-              field: RoutineEditFieldEnum.snooze,
-              key: _snoozeFieldKey,
-              child: RA_FormSection(
-                label: 'Snooze',
-                errorText: _snoozeError,
-                child: RA_DurationField(
-                  label: 'Snooze',
-                  value: _snoozeDuration,
-                  hasError: _snoozeError != null,
-                  onChanged: (v) => setState(() => _snoozeDuration = v),
-                ),
-              ),
-            ),
-            RA_FormSection(
-              label: 'Daily limit',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.maxTimesPerDay,
-                    key: _maxTimesPerDayFieldKey,
-                    child: RA_Toggle(
-                      label: 'Max times in a day',
-                      value: _maxTimesPerDayEnabled,
-                      onChanged: (v) => setState(() {
-                        _maxTimesPerDayEnabled = v;
-                        if (v && _maxTimesPerDay < 1) {
-                          _maxTimesPerDay = 1;
-                        }
-                      }),
-                    ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.maxTimesLimit,
-                    key: _maxTimesLimitFieldKey,
-                    child: RA_NumberField(
-                      label: 'Number of times in a day',
-                      value: _maxTimesPerDay,
-                      onChanged: (v) => setState(() => _maxTimesPerDay = v),
-                      min: 1,
-                      max: 48,
-                      enabled: _maxTimesPerDayEnabled,
-                    ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.days,
-                    key: _daysFieldKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        RA_SectionLabel('Enabled on Days'),
-                        const SizedBox(height: RA_ShapeStyles.space8),
-                        RA_WeekdayField(
-                          value: _enabledWeekdays,
-                          onChanged: (v) => setState(() {
-                            _enabledWeekdays = _normalizeEnabledWeekdays(v);
-                          }),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.swingRoster,
-                    key: _swingRosterFieldKey,
-                    child: _SwingRosterEditorBlock(
-                      enabled: _swingCycleEnabled,
-                      isPro: isPro,
-                      cycleOnDays: _cycleOnDays,
-                      cycleOffDays: _cycleOffDays,
-                      anchorDate: _cycleAnchorDate,
-                      dayStartSeconds: RA_DailyRingLimit.normalizeDayStartSeconds(
-                        _dayStart.hour * 3600 + _dayStart.minute * 60,
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.vibrate,
+                      key: _vibrateFieldKey,
+                      child: RA_Toggle(
+                        label: 'Vibrate',
+                        value: _vibrate,
+                        onChanged: (v) => setState(() => _vibrate = v),
                       ),
-                      enabledWeekdays: _enabledWeekdays,
-                      conflictError: _swingConflictError,
-                      onToggle: (v) => setState(() => _swingCycleEnabled = v),
-                      onSelectPreset: (preset) =>
-                          unawaited(_selectSwingPreset(preset)),
-                      onChangeOnDays: (v) =>
-                          unawaited(_changeCustomSwingDays(onDays: v)),
-                      onChangeOffDays: (v) =>
-                          unawaited(_changeCustomSwingDays(offDays: v)),
-                      onPickAnchorDate: () => unawaited(_pickSwingAnchorDate()),
                     ),
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space16),
-                  _highlightTarget(
-                    field: RoutineEditFieldEnum.dayStart,
-                    key: _dayStartFieldKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        RA_SectionLabel('Day Start Time'),
-                        const SizedBox(height: RA_ShapeStyles.space8),
-                        RA_TimeOfDayField(
-                          pickerTitle: 'Day Start Time',
-                          value: _dayStart,
-                          onChanged: (v) => setState(() => _dayStart = v),
-                          enabled: _dayStartEnabled,
-                        ),
-                        if (_maxTimesPerDayEnabled) ...[
-                          const SizedBox(height: RA_ShapeStyles.space8),
-                          Text(
-                            'If count for today has exceeded, we need to know what time to set the next alarm tomorrow.',
-                            style: RA_TextStyles.smallFont.copyWith(
-                              color: RA_ColourStyles.mutedPrimary,
-                            ),
-                          ),
-                        ],
-                        if (_hasDisabledWeekday) ...[
-                          const SizedBox(height: RA_ShapeStyles.space8),
-                          Text(
-                            'When the next alarm would naturally fall on a disabled day, we need to know what time to set the next alarm on the upcoming enabled day.',
-                            style: RA_TextStyles.smallFont.copyWith(
-                              color: RA_ColourStyles.mutedPrimary,
-                            ),
-                          ),
-                        ],
-                        if (_swingCycleEnabled) ...[
-                          const SizedBox(height: RA_ShapeStyles.space8),
-                          Text(
-                            'When returning from R&R off-swing days, alarms resume cleanly at this Day Start Time.',
-                            style: RA_TextStyles.smallFont.copyWith(
-                              color: RA_ColourStyles.mutedPrimary,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            _highlightTarget(
-              field: RoutineEditFieldEnum.driftCompensation,
-              key: _driftCompensationFieldKey,
-              child: RA_FormSection(
-                label: 'Drift Compensation',
-                bottomSpacing: _isEditing
-                    ? RA_ShapeStyles.space24
-                    : RA_ShapeStyles.space48 + RA_ShapeStyles.space48,
-                child: RA_RadioGroup<DriftCompensationTypeCodeEnum>(
-                  groupValue: _compensation,
-                  onChanged: (v) => unawaited(_onSelectCompensation(v)),
-                  options: [
-                    RA_RadioOption(
-                      value: DriftCompensationTypeCodeEnum.InitialRing,
-                      title: 'Classic Interval',
-                      trailing: showInitialRingProBadge
-                          ? const RA_ProBadge()
-                          : null,
-                    ),
-                    const RA_RadioOption(
-                      value: DriftCompensationTypeCodeEnum.ActualDismissal,
-                      title: 'Actual Dismissal',
-                      subtitle: 'Next alarm based on when you dismiss',
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    RA_Button(
+                      text: 'Preview',
+                      isPrimary: false,
+                      onClick: () => unawaited(_previewAlarm()),
                     ),
                   ],
                 ),
               ),
-            ),
-            if (_isEditing) ...[
-              RA_Button(
-                text: 'Duplicate',
-                onClick: () => unawaited(_duplicateRoutine()),
+              _highlightTarget(
+                field: RoutineEditFieldEnum.interval,
+                key: _intervalFieldKey,
+                child: RA_FormSection(
+                  label: 'Interval',
+                  errorText: _intervalError,
+                  child: RA_DurationField(
+                    label: 'Every',
+                    value: _interval,
+                    hasError: _intervalError != null,
+                    onChanged: (v) => setState(() => _interval = v),
+                  ),
+                ),
               ),
-              const SizedBox(height: RA_ShapeStyles.space16),
-              RA_Button(
-                text: 'Delete',
-                backgroundColor: RA_ColourStyles.softCoral,
-                foregroundColor: RA_ColourStyles.onAccent,
-                shadowColor: RA_ColourStyles.softCoral.withValues(alpha: 0.35),
-                onClick: () => unawaited(_deleteRoutine()),
+              _highlightTarget(
+                field: RoutineEditFieldEnum.snooze,
+                key: _snoozeFieldKey,
+                child: RA_FormSection(
+                  label: 'Snooze',
+                  errorText: _snoozeError,
+                  child: RA_DurationField(
+                    label: 'Snooze',
+                    value: _snoozeDuration,
+                    hasError: _snoozeError != null,
+                    onChanged: (v) => setState(() => _snoozeDuration = v),
+                  ),
+                ),
               ),
-              const SizedBox(
-                height: RA_ShapeStyles.space48 + RA_ShapeStyles.space48,
+              RA_FormSection(
+                label: 'Daily limit',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.maxTimesPerDay,
+                      key: _maxTimesPerDayFieldKey,
+                      child: RA_Toggle(
+                        label: 'Max times in a day',
+                        value: _maxTimesPerDayEnabled,
+                        onChanged: (v) => setState(() {
+                          _maxTimesPerDayEnabled = v;
+                          if (v && _maxTimesPerDay < 1) {
+                            _maxTimesPerDay = 1;
+                          }
+                        }),
+                      ),
+                    ),
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.maxTimesLimit,
+                      key: _maxTimesLimitFieldKey,
+                      child: RA_NumberField(
+                        label: 'Number of times in a day',
+                        value: _maxTimesPerDay,
+                        onChanged: (v) => setState(() => _maxTimesPerDay = v),
+                        min: 1,
+                        max: 48,
+                        enabled: _maxTimesPerDayEnabled,
+                      ),
+                    ),
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.days,
+                      key: _daysFieldKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          RA_SectionLabel('Enabled on Days'),
+                          const SizedBox(height: RA_ShapeStyles.space8),
+                          RA_WeekdayField(
+                            value: _enabledWeekdays,
+                            onChanged: (v) => setState(() {
+                              _enabledWeekdays = _normalizeEnabledWeekdays(v);
+                            }),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.swingRoster,
+                      key: _swingRosterFieldKey,
+                      child: _SwingRosterEditorBlock(
+                        enabled: _swingCycleEnabled,
+                        isPro: isPro,
+                        cycleOnDays: _cycleOnDays,
+                        cycleOffDays: _cycleOffDays,
+                        anchorDate: _cycleAnchorDate,
+                        dayStartSeconds:
+                            RA_DailyRingLimit.normalizeDayStartSeconds(
+                              _dayStart.hour * 3600 + _dayStart.minute * 60,
+                            ),
+                        enabledWeekdays: _enabledWeekdays,
+                        conflictError: _swingConflictError,
+                        onToggle: (v) => setState(() => _swingCycleEnabled = v),
+                        onSelectPreset: (preset) =>
+                            unawaited(_selectSwingPreset(preset)),
+                        onChangeOnDays: (v) =>
+                            unawaited(_changeCustomSwingDays(onDays: v)),
+                        onChangeOffDays: (v) =>
+                            unawaited(_changeCustomSwingDays(offDays: v)),
+                        onPickAnchorDate: () =>
+                            unawaited(_pickSwingAnchorDate()),
+                      ),
+                    ),
+                    const SizedBox(height: RA_ShapeStyles.space16),
+                    _highlightTarget(
+                      field: RoutineEditFieldEnum.dayStart,
+                      key: _dayStartFieldKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          RA_SectionLabel('Day Start Time'),
+                          const SizedBox(height: RA_ShapeStyles.space8),
+                          RA_TimeOfDayField(
+                            pickerTitle: 'Day Start Time',
+                            value: _dayStart,
+                            onChanged: (v) => setState(() => _dayStart = v),
+                            enabled: _dayStartEnabled,
+                          ),
+                          if (_maxTimesPerDayEnabled) ...[
+                            const SizedBox(height: RA_ShapeStyles.space8),
+                            Text(
+                              'If count for today has exceeded, we need to know what time to set the next alarm tomorrow.',
+                              style: RA_TextStyles.smallFont.copyWith(
+                                color: RA_ColourStyles.mutedPrimary,
+                              ),
+                            ),
+                          ],
+                          if (_hasDisabledWeekday) ...[
+                            const SizedBox(height: RA_ShapeStyles.space8),
+                            Text(
+                              'When the next alarm would naturally fall on a disabled day, we need to know what time to set the next alarm on the upcoming enabled day.',
+                              style: RA_TextStyles.smallFont.copyWith(
+                                color: RA_ColourStyles.mutedPrimary,
+                              ),
+                            ),
+                          ],
+                          if (_swingCycleEnabled) ...[
+                            const SizedBox(height: RA_ShapeStyles.space8),
+                            Text(
+                              'When returning from R&R off-swing days, alarms resume cleanly at this Day Start Time.',
+                              style: RA_TextStyles.smallFont.copyWith(
+                                color: RA_ColourStyles.mutedPrimary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              _highlightTarget(
+                field: RoutineEditFieldEnum.driftCompensation,
+                key: _driftCompensationFieldKey,
+                child: RA_FormSection(
+                  label: 'Drift Compensation',
+                  bottomSpacing: _isEditing
+                      ? RA_ShapeStyles.space24
+                      : RA_ShapeStyles.space48 + RA_ShapeStyles.space48,
+                  child: RA_RadioGroup<DriftCompensationTypeCodeEnum>(
+                    groupValue: _compensation,
+                    onChanged: (v) => unawaited(_onSelectCompensation(v)),
+                    options: [
+                      RA_RadioOption(
+                        value: DriftCompensationTypeCodeEnum.InitialRing,
+                        title: 'Classic Interval',
+                        trailing: showInitialRingProBadge
+                            ? const RA_ProBadge()
+                            : null,
+                      ),
+                      const RA_RadioOption(
+                        value: DriftCompensationTypeCodeEnum.ActualDismissal,
+                        title: 'Actual Dismissal',
+                        subtitle: 'Next alarm based on when you dismiss',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_isEditing) ...[
+                RA_Button(
+                  text: 'Duplicate',
+                  onClick: () => unawaited(_duplicateRoutine()),
+                ),
+                const SizedBox(height: RA_ShapeStyles.space16),
+                RA_Button(
+                  text: 'Delete',
+                  backgroundColor: RA_ColourStyles.softCoral,
+                  foregroundColor: RA_ColourStyles.onAccent,
+                  shadowColor: RA_ColourStyles.softCoral.withValues(
+                    alpha: 0.35,
+                  ),
+                  onClick: () => unawaited(_deleteRoutine()),
+                ),
+                const SizedBox(
+                  height: RA_ShapeStyles.space48 + RA_ShapeStyles.space48,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       ),
     );
   }

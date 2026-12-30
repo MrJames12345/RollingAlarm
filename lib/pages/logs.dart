@@ -49,9 +49,9 @@ class _LogsShareAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isPro = ref.watch(IsProProvider);
     final hasLogs = ref.watch(
-      LogEntriesProvider(null).select(
-        (async) => async.valueOrNull?.isNotEmpty == true,
-      ),
+      LogEntriesProvider(
+        null,
+      ).select((async) => async.valueOrNull?.isNotEmpty == true),
     );
 
     return RA_FadeSwitcher(
@@ -63,12 +63,8 @@ class _LogsShareAction extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (!isPro)
-                    GestureDetector(
-                      onTap: () {
-                        RA_Haptics.heavyUnawaited();
-                        unawaited(_shareLogs(context, ref));
-                      },
-                      child: const Padding(
+                    const ExcludeSemantics(
+                      child: Padding(
                         padding: EdgeInsets.only(right: 4),
                         child: RA_ProBadge(),
                       ),
@@ -186,9 +182,7 @@ class _LogsListBodyState extends ConsumerState<_LogsListBody>
           : LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

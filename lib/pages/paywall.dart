@@ -393,130 +393,134 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-            if (hasTrigger) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: _TriggerPill(text: trigger),
-              ),
-              const SizedBox(height: RA_ShapeStyles.space16),
-            ],
-            Text(
-              'Rolling Alarm Pro',
-              style: RA_TextStyles.largeFont.copyWith(fontSize: 28),
-            ),
-            const SizedBox(height: RA_ShapeStyles.space8),
-            Text(
-              'Built for medication cadences, shift rosters, and zero-drift routines — 100% offline privacy.',
-              style: RA_TextStyles.smallFont.copyWith(
-                color: RA_ColourStyles.mutedPrimary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: RA_ShapeStyles.space24),
-            const _ProFeatureList(),
-            const SizedBox(height: RA_ShapeStyles.space24),
-            _TierCard(
-              title: 'Lifetime Unlock',
-              badgeText: isFounding
-                  ? 'DAY-1 OFFER · ENDS IN ${RA_Utils.formatCountdown(_foundingRemaining)}'
-                  : 'ONE-TIME UNLOCK · NO SUBSCRIPTION',
-              badgeColor: isFounding
-                  ? RA_ColourStyles.softCoral
-                  : RA_ColourStyles.secondary,
-              prominentPrice: activeLifetimePrice,
-              strikethroughPrice: strikethroughLifetimePrice,
-              subtext: 'One-time payment · Own Pro forever',
-              selected: _selectedTier == activeLifetimeTier,
-              accentColor: isFounding
-                  ? RA_ColourStyles.softCoral
-                  : RA_ColourStyles.secondary,
-              onTap: () => _selectTier(activeLifetimeTier),
-            ),
-            const SizedBox(height: RA_ShapeStyles.space8),
-            _TierCard(
-              title: 'Annual Pro',
-              badgeText: annualSavingsBadge,
-              badgeColor: RA_ColourStyles.secondary,
-              prominentPrice: '$annualPrice/year',
-              subtext: annualMonthlySubtext ?? 'Billed once per year',
-              selected: _selectedTier == RA_PurchaseTier.annual,
-              accentColor: RA_ColourStyles.secondary,
-              onTap: () => _selectTier(RA_PurchaseTier.annual),
-            ),
-            const SizedBox(height: RA_ShapeStyles.space8),
-            _TierCard(
-              title: 'Monthly Pro',
-              prominentPrice: '$monthlyPrice/month',
-              subtext: 'Flexible monthly plan · Cancel anytime',
-              selected: _selectedTier == RA_PurchaseTier.monthly,
-              accentColor: RA_ColourStyles.secondary,
-              onTap: () => _selectTier(RA_PurchaseTier.monthly),
-            ),
-            const SizedBox(height: RA_ShapeStyles.space24),
-            RA_Button(
-              text: _ctaLabel(
-                lifetimePrice: activeLifetimePrice,
-                annualPrice: annualPrice,
-                monthlyPrice: monthlyPrice,
-              ),
-              backgroundColor:
-                  _selectedTier == RA_PurchaseTier.foundingLifetime
-                  ? RA_ColourStyles.softCoral
-                  : RA_ColourStyles.secondary,
-              foregroundColor: RA_ColourStyles.onAccent,
-              shadowColor:
-                  (_selectedTier == RA_PurchaseTier.foundingLifetime
-                          ? RA_ColourStyles.softCoral
-                          : RA_ColourStyles.secondary)
-                      .withValues(alpha: 0.35),
-              onClick: _busy ? null : () => unawaited(_purchase(offerings)),
-            ),
-            const SizedBox(height: RA_ShapeStyles.space16),
-            Text(
-              _billingDisclosure(
-                lifetimePrice: activeLifetimePrice,
-                annualPrice: annualPrice,
-                monthlyPrice: monthlyPrice,
-              ),
-              textAlign: TextAlign.center,
-              style: RA_TextStyles.tinyFont.copyWith(
-                color: RA_ColourStyles.mutedPrimary,
-                fontSize: 12,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: RA_ShapeStyles.space16),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: RA_ShapeStyles.space8,
-              runSpacing: 0,
-              children: [
-                _FooterLinkButton(
-                  label: 'Restore Purchases',
-                  onTap: _busy ? null : () => unawaited(_restore()),
-                ),
-                _FooterLinkButton(
-                  label: 'Manage Subscription',
-                  onTap: () => unawaited(_openManageSubscriptions()),
-                ),
-                _FooterLinkButton(
-                  label: 'Terms of Use',
-                  onTap: () =>
-                      unawaited(_openUrl(RA_PurchaseService.termsOfUseUrl)),
-                ),
-                _FooterLinkButton(
-                  label: 'Privacy Policy',
-                  onTap: () =>
-                      unawaited(_openUrl(RA_PurchaseService.privacyPolicyUrl)),
-                ),
+                  if (hasTrigger) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _TriggerPill(text: trigger),
+                    ),
+                    const SizedBox(height: RA_ShapeStyles.space16),
                   ],
-                ),
-              ],
+                  Text(
+                    'Rolling Alarm Pro',
+                    style: RA_TextStyles.largeFont.copyWith(fontSize: 28),
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space8),
+                  Text(
+                    'Built for medication cadences, shift rosters, and zero-drift routines - 100% offline privacy.',
+                    style: RA_TextStyles.smallFont.copyWith(
+                      color: RA_ColourStyles.mutedPrimary,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space24),
+                  const _ProFeatureList(),
+                  const SizedBox(height: RA_ShapeStyles.space24),
+                  _TierCard(
+                    title: 'Lifetime Unlock',
+                    badgeText: isFounding
+                        ? 'DAY-1 OFFER · ENDS IN ${RA_Utils.formatCountdown(_foundingRemaining)}'
+                        : 'ONE-TIME UNLOCK · NO SUBSCRIPTION',
+                    badgeColor: isFounding
+                        ? RA_ColourStyles.softCoral
+                        : RA_ColourStyles.secondary,
+                    prominentPrice: activeLifetimePrice,
+                    strikethroughPrice: strikethroughLifetimePrice,
+                    subtext: 'One-time payment · Own Pro forever',
+                    selected: _selectedTier == activeLifetimeTier,
+                    accentColor: isFounding
+                        ? RA_ColourStyles.softCoral
+                        : RA_ColourStyles.secondary,
+                    onTap: () => _selectTier(activeLifetimeTier),
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space8),
+                  _TierCard(
+                    title: 'Annual Pro',
+                    badgeText: annualSavingsBadge,
+                    badgeColor: RA_ColourStyles.secondary,
+                    prominentPrice: '$annualPrice/year',
+                    subtext: annualMonthlySubtext ?? 'Billed once per year',
+                    selected: _selectedTier == RA_PurchaseTier.annual,
+                    accentColor: RA_ColourStyles.secondary,
+                    onTap: () => _selectTier(RA_PurchaseTier.annual),
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space8),
+                  _TierCard(
+                    title: 'Monthly Pro',
+                    prominentPrice: '$monthlyPrice/month',
+                    subtext: 'Flexible monthly plan · Cancel anytime',
+                    selected: _selectedTier == RA_PurchaseTier.monthly,
+                    accentColor: RA_ColourStyles.secondary,
+                    onTap: () => _selectTier(RA_PurchaseTier.monthly),
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space24),
+                  RA_Button(
+                    text: _ctaLabel(
+                      lifetimePrice: activeLifetimePrice,
+                      annualPrice: annualPrice,
+                      monthlyPrice: monthlyPrice,
+                    ),
+                    backgroundColor:
+                        _selectedTier == RA_PurchaseTier.foundingLifetime
+                        ? RA_ColourStyles.softCoral
+                        : RA_ColourStyles.secondary,
+                    foregroundColor: RA_ColourStyles.onAccent,
+                    shadowColor:
+                        (_selectedTier == RA_PurchaseTier.foundingLifetime
+                                ? RA_ColourStyles.softCoral
+                                : RA_ColourStyles.secondary)
+                            .withValues(alpha: 0.35),
+                    onClick: _busy
+                        ? null
+                        : () => unawaited(_purchase(offerings)),
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space16),
+                  Text(
+                    _billingDisclosure(
+                      lifetimePrice: activeLifetimePrice,
+                      annualPrice: annualPrice,
+                      monthlyPrice: monthlyPrice,
+                    ),
+                    textAlign: TextAlign.center,
+                    style: RA_TextStyles.tinyFont.copyWith(
+                      color: RA_ColourStyles.mutedPrimary,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space16),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: RA_ShapeStyles.space8,
+                    runSpacing: 0,
+                    children: [
+                      _FooterLinkButton(
+                        label: 'Restore Purchases',
+                        onTap: _busy ? null : () => unawaited(_restore()),
+                      ),
+                      _FooterLinkButton(
+                        label: 'Manage Subscription',
+                        onTap: () => unawaited(_openManageSubscriptions()),
+                      ),
+                      _FooterLinkButton(
+                        label: 'Terms of Use',
+                        onTap: () => unawaited(
+                          _openUrl(RA_PurchaseService.termsOfUseUrl),
+                        ),
+                      ),
+                      _FooterLinkButton(
+                        label: 'Privacy Policy',
+                        onTap: () => unawaited(
+                          _openUrl(RA_PurchaseService.privacyPolicyUrl),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }

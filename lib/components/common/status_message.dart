@@ -71,8 +71,11 @@ class RA_StatusMessage extends StatelessWidget {
         ? RA_ColourStyles.onAccent.withValues(alpha: 0.72)
         : RA_ColourStyles.mutedPrimary;
 
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
     return Semantics(
       header: true,
+      liveRegion: isAlert,
       label: '$title. $message',
       child: Center(
         child: ConstrainedBox(
@@ -84,8 +87,10 @@ class RA_StatusMessage extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.92, end: 1),
-                  duration: RA_ShapeStyles.stateTransitionDuration,
+                  tween: Tween(begin: disableAnimations ? 1.0 : 0.92, end: 1.0),
+                  duration: disableAnimations
+                      ? Duration.zero
+                      : RA_ShapeStyles.stateTransitionDuration,
                   curve: Curves.easeOut,
                   builder: (context, scale, child) =>
                       Transform.scale(scale: scale, child: child),
@@ -104,9 +109,7 @@ class RA_StatusMessage extends StatelessWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: RA_TextStyles.mediumFont.copyWith(
-                    color: titleColor,
-                  ),
+                  style: RA_TextStyles.mediumFont.copyWith(color: titleColor),
                 ),
                 const SizedBox(height: RA_ShapeStyles.space8),
                 Text(
@@ -183,9 +186,7 @@ class _StatusIconDisc extends StatelessWidget {
         label: semanticsLabel,
         child: Material(
           color: circleFill,
-          shape: CircleBorder(
-            side: BorderSide(color: circleBorder, width: 1),
-          ),
+          shape: CircleBorder(side: BorderSide(color: circleBorder, width: 1)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             customBorder: const CircleBorder(),

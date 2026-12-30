@@ -71,9 +71,15 @@ class _RadioTile<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = option.value == groupValue;
     final titleStyle = _titleStyle(selected);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Material(
-      color: Colors.transparent,
+      color: selected
+          ? RA_ColourStyles.secondary.withValues(alpha: 0.08)
+          : Colors.transparent,
+      animationDuration: disableAnimations
+          ? Duration.zero
+          : RA_ShapeStyles.stateTransitionDuration,
       child: InkWell(
         onTap: () {
           RA_Haptics.heavyUnawaited();
@@ -81,64 +87,63 @@ class _RadioTile<T> extends StatelessWidget {
         },
         splashColor: RA_ColourStyles.secondary.withValues(alpha: 0.18),
         highlightColor: RA_ColourStyles.secondary.withValues(alpha: 0.08),
-        child: AnimatedContainer(
-          duration: RA_ShapeStyles.stateTransitionDuration,
-          curve: Curves.easeOut,
-          color: selected
-              ? RA_ColourStyles.secondary.withValues(alpha: 0.08)
-              : Colors.transparent,
+        child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: RA_ShapeStyles.minTouchTarget,
           ),
-          padding: const EdgeInsets.all(RA_ShapeStyles.space16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
-                  key: ValueKey(selected),
-                  size: _radioSize,
-                  color: selected
-                      ? RA_ColourStyles.secondary
-                      : RA_ColourStyles.mutedPrimary,
+          child: Padding(
+            padding: const EdgeInsets.all(RA_ShapeStyles.space16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                AnimatedSwitcher(
+                  duration: disableAnimations
+                      ? Duration.zero
+                      : const Duration(milliseconds: 180),
+                  child: Icon(
+                    selected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_off,
+                    key: ValueKey(selected),
+                    size: _radioSize,
+                    color: selected
+                        ? RA_ColourStyles.secondary
+                        : RA_ColourStyles.mutedPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(width: RA_ShapeStyles.space16),
-              Expanded(
-                child: option.subtitle == null
-                    ? ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: _radioSize,
-                        ),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(option.title, style: titleStyle),
-                        ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(option.title, style: titleStyle),
-                          const SizedBox(height: RA_ShapeStyles.space8),
-                          Text(
-                            option.subtitle!,
-                            style: RA_TextStyles.tinyFont.copyWith(
-                              color: RA_ColourStyles.mutedPrimary,
-                              height: 1.35,
-                            ),
+                const SizedBox(width: RA_ShapeStyles.space16),
+                Expanded(
+                  child: option.subtitle == null
+                      ? ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: _radioSize,
                           ),
-                        ],
-                      ),
-              ),
-              if (option.trailing != null) ...[
-                const SizedBox(width: RA_ShapeStyles.space8),
-                option.trailing!,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(option.title, style: titleStyle),
+                          ),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(option.title, style: titleStyle),
+                            const SizedBox(height: RA_ShapeStyles.space8),
+                            Text(
+                              option.subtitle!,
+                              style: RA_TextStyles.tinyFont.copyWith(
+                                color: RA_ColourStyles.mutedPrimary,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+                if (option.trailing != null) ...[
+                  const SizedBox(width: RA_ShapeStyles.space8),
+                  option.trailing!,
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

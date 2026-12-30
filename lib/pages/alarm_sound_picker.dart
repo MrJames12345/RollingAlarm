@@ -412,6 +412,8 @@ class _DeviceSoundsBodyState extends State<_DeviceSoundsBody> {
                       child: TextField(
                         controller: _searchController,
                         focusNode: _searchFocusNode,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _searchFocusNode.unfocus(),
                         style: RA_TextStyles.mediumFont,
                         cursorColor: RA_ColourStyles.secondary,
                         textCapitalization: TextCapitalization.none,

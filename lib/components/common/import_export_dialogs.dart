@@ -57,10 +57,8 @@ Future<void> RA_showImportDialog(
 }) {
   return showDialog(
     context: context,
-    builder: (ctx) => _ImportRoutinesDialog(
-      hostContext: context,
-      onImport: onImport,
-    ),
+    builder: (ctx) =>
+        _ImportRoutinesDialog(hostContext: context, onImport: onImport),
   );
 }
 
@@ -192,7 +190,7 @@ class _ImportRoutinesDialogState extends State<_ImportRoutinesDialog> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Preset detected from clipboard — tap Import to add.',
+                          'Preset detected from clipboard - tap Import to add.',
                           style: RA_TextStyles.tinyFont.copyWith(
                             fontSize: 12,
                             color: RA_ColourStyles.readableAccent(
@@ -210,6 +208,8 @@ class _ImportRoutinesDialogState extends State<_ImportRoutinesDialog> {
             TextField(
               controller: _controller,
               autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => unawaited(_submit()),
               style: RA_TextStyles.tinyFont.copyWith(height: 1.35),
               maxLines: 3,
               decoration: RA_InputDecoration(

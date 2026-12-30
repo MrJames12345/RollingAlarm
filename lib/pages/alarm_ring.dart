@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,7 +75,6 @@ class _AlarmRingPageState extends ConsumerState<AlarmRingPage>
       duration: const Duration(milliseconds: 780),
     );
     _pulse = CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut);
-    unawaited(_pulseController.repeat(reverse: true));
     _escalationTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       if (!mounted || _escalation.value >= 1) {
         if (_escalation.value >= 1) _escalationTimer?.cancel();
@@ -87,6 +86,20 @@ class _AlarmRingPageState extends ConsumerState<AlarmRingPage>
     _alarmSoundChannel.setMethodCallHandler(_onPlatformCall);
     unawaited(_startAlarmAudio());
     unawaited(_syncSideButtonActions());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      if (_pulseController.isAnimating || _pulseController.value != 0.0) {
+        _pulseController.stop();
+        _pulseController.value = 0.0;
+      }
+    } else if (!_pulseController.isAnimating) {
+      unawaited(_pulseController.repeat(reverse: true));
+    }
   }
 
   Future<void> _loadRoutine() async {
@@ -343,7 +356,12 @@ class _AlarmRingPageState extends ConsumerState<AlarmRingPage>
                                     SizedBox(height: topGap),
                                     AnimatedOpacity(
                                       duration:
-                                          RA_ShapeStyles.stateTransitionDuration,
+                                          MediaQuery.disableAnimationsOf(
+                                            context,
+                                          )
+                                          ? Duration.zero
+                                          : RA_ShapeStyles
+                                                .stateTransitionDuration,
                                       opacity: _busy ? 0.45 : 1,
                                       child: IgnorePointer(
                                         ignoring: _busy,
@@ -772,11 +790,7 @@ class _RingPulseIcon extends StatelessWidget {
           ),
         );
       },
-      child: Icon(
-        Icons.alarm,
-        size: iconSize,
-        color: inkAccent,
-      ),
+      child: Icon(Icons.alarm, size: iconSize, color: inkAccent),
     );
   }
 }
@@ -896,6 +910,11 @@ class _SlideToActionState extends State<_SlideToAction>
   }
 
   void _snapTo(double target) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _snapController.stop();
+      setState(() => _progress = target);
+      return;
+    }
     _snapAnimation = Tween<double>(begin: _progress, end: target).animate(
       CurvedAnimation(parent: _snapController, curve: Curves.easeOutCubic),
     );
@@ -903,14 +922,19 @@ class _SlideToActionState extends State<_SlideToAction>
     unawaited(_snapController.forward());
   }
 
+  void _completeAction() {
+    if (_completed) return;
+    _completed = true;
+    _snapTo(1);
+    RA_Haptics.heavyUnawaited();
+    widget.onComplete();
+  }
+
   void _onDragEnd() {
     if (_completed) return;
     _dragging = false;
     if (_progress >= 0.92) {
-      _completed = true;
-      _snapTo(1);
-      RA_Haptics.heavyUnawaited();
-      widget.onComplete();
+      _completeAction();
       return;
     }
     _midHapticFired = false;
@@ -920,124 +944,143 @@ class _SlideToActionState extends State<_SlideToAction>
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final travel = (width - _thumbSize - (_horizontalPadding * 2)).clamp(
-          0.0,
-          double.infinity,
-        );
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.semanticsLabel,
+      hint: 'Double-tap or slide right to activate',
+      onTap: _completeAction,
+      excludeSemantics: true,
+      child: FocusableActionDetector(
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              _completeAction();
+              return null;
+            },
+          ),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+            onInvoke: (_) {
+              _completeAction();
+              return null;
+            },
+          ),
+        },
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final travel = (width - _thumbSize - (_horizontalPadding * 2))
+                .clamp(0.0, double.infinity);
 
-        final hasNext =
-            widget.nextLabel != null && widget.nextLabel!.isNotEmpty;
-        final trackHeight = hasNext
-            ? _thumbSize + RA_ShapeStyles.space24
-            : _thumbSize + RA_ShapeStyles.space16;
+            final hasNext =
+                widget.nextLabel != null && widget.nextLabel!.isNotEmpty;
+            final trackHeight = hasNext
+                ? _thumbSize + RA_ShapeStyles.space24
+                : _thumbSize + RA_ShapeStyles.space16;
 
-        return Semantics(
-          button: true,
-          label: widget.semanticsLabel,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragUpdate: (d) => _onDragUpdate(d, width),
-            onHorizontalDragEnd: (_) => _onDragEnd(),
-            child: AnimatedContainer(
-              duration: _dragging
-                  ? Duration.zero
-                  : RA_ShapeStyles.stateTransitionDuration,
-              curve: Curves.easeOut,
-              constraints: BoxConstraints(minHeight: trackHeight),
-              decoration: BoxDecoration(
-                color: RA_ColourStyles.surface,
-                borderRadius: RA_ShapeStyles.largeBorderRadius,
-                border: Border.all(
-                  color: widget.accent.withValues(
-                    alpha: 0.25 + (0.45 * _progress),
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragUpdate: (d) => _onDragUpdate(d, width),
+              onHorizontalDragEnd: (_) => _onDragEnd(),
+              child: AnimatedContainer(
+                duration: (_dragging || disableAnimations)
+                    ? Duration.zero
+                    : RA_ShapeStyles.stateTransitionDuration,
+                curve: Curves.easeOut,
+                constraints: BoxConstraints(minHeight: trackHeight),
+                decoration: BoxDecoration(
+                  color: RA_ColourStyles.surface,
+                  borderRadius: RA_ShapeStyles.largeBorderRadius,
+                  border: Border.all(
+                    color: widget.accent.withValues(
+                      alpha: 0.25 + (0.45 * _progress),
+                    ),
+                    width: 1.5,
                   ),
-                  width: 1.5,
+                  boxShadow: _progress > 0.4 ? widget.glow : null,
                 ),
-                boxShadow: _progress > 0.4 ? widget.glow : null,
-              ),
-              child: Stack(
-                alignment: Alignment.centerLeft,
-                children: [
-                  Center(
-                    child: Opacity(
-                      opacity: (1.0 - _progress).clamp(0.2, 1.0),
-                      child: Padding(
-                        // Keep center copy clear of the sliding thumb.
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: _thumbSize + RA_ShapeStyles.space8,
-                          vertical: RA_ShapeStyles.space8,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                widget.label,
-                                style: RA_TextStyles.smallFont.copyWith(
-                                  color: RA_ColourStyles.mutedPrimary,
-                                ),
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                              ),
-                            ),
-                            if (hasNext)
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Center(
+                      child: Opacity(
+                        opacity: (1.0 - _progress).clamp(0.2, 1.0),
+                        child: Padding(
+                          // Keep center copy clear of the sliding thumb.
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: _thumbSize + RA_ShapeStyles.space8,
+                            vertical: RA_ShapeStyles.space8,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
-                                  widget.nextLabel!,
-                                  style: RA_TextStyles.tinyFont.copyWith(
-                                    color: RA_ColourStyles.mutedPrimary
-                                        .withValues(alpha: 0.9),
-                                    fontSize: 12,
+                                  widget.label,
+                                  style: RA_TextStyles.smallFont.copyWith(
+                                    color: RA_ColourStyles.mutedPrimary,
                                   ),
                                   textAlign: TextAlign.center,
                                   maxLines: 1,
                                 ),
                               ),
-                          ],
+                              if (hasNext)
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    widget.nextLabel!,
+                                    style: RA_TextStyles.tinyFont.copyWith(
+                                      color: RA_ColourStyles.mutedPrimary
+                                          .withValues(alpha: 0.9),
+                                      fontSize: 12,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Transform.translate(
-                    offset: Offset(
-                      _horizontalPadding + (travel * _progress),
-                      0,
-                    ),
-                    child: SizedBox(
-                      width: _thumbSize,
-                      height: _thumbSize,
-                      child: Padding(
-                        padding: const EdgeInsets.all(RA_ShapeStyles.space8),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Color.lerp(
-                              widget.accent.withValues(alpha: 0.85),
-                              widget.accent,
-                              _progress,
+                    Transform.translate(
+                      offset: Offset(
+                        _horizontalPadding + (travel * _progress),
+                        0,
+                      ),
+                      child: SizedBox(
+                        width: _thumbSize,
+                        height: _thumbSize,
+                        child: Padding(
+                          padding: const EdgeInsets.all(RA_ShapeStyles.space8),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Color.lerp(
+                                widget.accent.withValues(alpha: 0.85),
+                                widget.accent,
+                                _progress,
+                              ),
+                              borderRadius: RA_ShapeStyles.tinyBorderRadius,
+                              boxShadow: widget.glow,
                             ),
-                            borderRadius: RA_ShapeStyles.tinyBorderRadius,
-                            boxShadow: widget.glow,
-                          ),
-                          child: Icon(
-                            widget.thumbIcon,
-                            color: RA_ColourStyles.onAccent,
-                            size: 26,
+                            child: Icon(
+                              widget.thumbIcon,
+                              color: RA_ColourStyles.onAccent,
+                              size: 26,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     );
   }
 }

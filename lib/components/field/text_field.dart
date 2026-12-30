@@ -10,6 +10,8 @@ Widget RA_TextField({
   String? placeholder,
   String? errorText,
   ValueChanged<String>? onChanged,
+  ValueChanged<String>? onSubmitted,
+  TextInputAction? textInputAction,
   FocusNode? focusNode,
   bool autofocus = false,
 }) {
@@ -29,6 +31,8 @@ Widget RA_TextField({
           controller: controller,
           focusNode: focusNode,
           autofocus: autofocus,
+          textInputAction: textInputAction,
+          onSubmitted: onSubmitted,
           style: RA_TextStyles.mediumFont,
           cursorColor: RA_ColourStyles.secondary,
           textCapitalization: TextCapitalization.words,

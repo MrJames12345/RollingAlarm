@@ -22,8 +22,9 @@ class RA_FadeSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return AnimatedSwitcher(
-      duration: duration,
+      duration: disableAnimations ? Duration.zero : duration,
       switchInCurve: switchInCurve,
       switchOutCurve: switchOutCurve,
       transitionBuilder: (child, animation) =>

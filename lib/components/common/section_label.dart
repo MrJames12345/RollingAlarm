@@ -25,7 +25,7 @@ Widget RA_SectionLabel(String text, {String? errorText, Widget? trailing}) {
       if (hasError) ...[
         const SizedBox(width: RA_ShapeStyles.space8),
         Text(
-          '— $errorText',
+          '- $errorText',
           style: RA_TextStyles.tinyFont.copyWith(
             color: RA_ColourStyles.readableAccent(RA_ColourStyles.softCoral),
             fontWeight: FontWeight.w600,
