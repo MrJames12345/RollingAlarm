@@ -66,9 +66,7 @@ class RA_ExportService {
   static final RegExp _validBase64SegmentPattern = RegExp(
     r'^[A-Za-z0-9%+/=_-]+$',
   );
-  static final RegExp _validBase64OnlyPattern = RegExp(
-    r'^[A-Za-z0-9+/=_-]+$',
-  );
+  static final RegExp _validBase64OnlyPattern = RegExp(r'^[A-Za-z0-9+/=_-]+$');
   static final RegExp _whitespacePattern = RegExp(r'\s');
 
   @visibleForTesting
@@ -141,14 +139,18 @@ class RA_ExportService {
 
   /// Exports a single [routine] as a compact `RA1:<base64>` preset string.
   ///
-  /// 100% free — designed for sharing medication, ADHD, and FIFO routines.
+  /// 100% free - designed for sharing medication, ADHD, and FIFO routines.
   /// Shared presets always export with `IsActive: true` so recipients get a
   /// live schedule even if the sender temporarily paused their own routine.
   static String exportSingleRoutine(
     RoutineModel routine, {
     DateTime? exportedAt,
   }) {
-    return _encodeRoutines([routine], exportedAt: exportedAt, forceActive: true);
+    return _encodeRoutines(
+      [routine],
+      exportedAt: exportedAt,
+      forceActive: true,
+    );
   }
 
   /// Builds a clickable `https://casellaweb.com.au/rolling-alarm?preset=RA1:...`
@@ -196,7 +198,9 @@ class RA_ExportService {
       summaryParts.add('Starts $dayStartLabel');
     }
     if (!RA_WeekdaySchedule.isEveryDay(routine.EnabledWeekdays)) {
-      summaryParts.add(RA_WeekdaySchedule.summaryLabel(routine.EnabledWeekdays));
+      summaryParts.add(
+        RA_WeekdaySchedule.summaryLabel(routine.EnabledWeekdays),
+      );
     }
     if (RA_SwingRosterSchedule.isActive(
       cycleOnDays: routine.CycleOnDays,
@@ -227,7 +231,7 @@ class RA_ExportService {
     final message = buildShareablePresetMessage(routine);
     final params = ShareParams(
       text: message,
-      subject: '${routine.Name} — Rolling Alarm Routine',
+      subject: '${routine.Name} - Rolling Alarm Routine',
       sharePositionOrigin: sharePositionOrigin,
     );
     try {
@@ -256,10 +260,7 @@ class RA_ExportService {
   static const String _defaultRingtoneKey = 'default_ringtone';
   static const String _silentKey = 'silent';
 
-  static const Set<String> _freeContentAuthorities = {
-    'media',
-    'settings',
-  };
+  static const Set<String> _freeContentAuthorities = {'media', 'settings'};
 
   static const Set<String> _proContentAuthorities = {
     'media',
@@ -288,7 +289,9 @@ class RA_ExportService {
       if (directPayload.contains('%')) {
         try {
           final decoded = Uri.decodeQueryComponent(directPayload);
-          final canonical = _canonicalizeExtractedToken('$_versionPrefix$decoded');
+          final canonical = _canonicalizeExtractedToken(
+            '$_versionPrefix$decoded',
+          );
           if (canonical != null) return canonical;
         } catch (_) {}
         return trimmed;
@@ -385,7 +388,9 @@ class RA_ExportService {
     if (!token.startsWith(_versionPrefix)) return false;
     if (token.length > maxPayloadBytes) return false;
     try {
-      final payload = _decodeJsonPayload(token.substring(_versionPrefix.length));
+      final payload = _decodeJsonPayload(
+        token.substring(_versionPrefix.length),
+      );
       final version = payload['version'];
       final routines = payload['routines'];
       return version is int &&
@@ -432,7 +437,12 @@ class RA_ExportService {
     var end = url.length;
     while (end > 0) {
       final ch = url[end - 1];
-      if (ch == ')' || ch == ']' || ch == '>' || ch == '.' || ch == ',' || ch == ';') {
+      if (ch == ')' ||
+          ch == ']' ||
+          ch == '>' ||
+          ch == '.' ||
+          ch == ',' ||
+          ch == ';') {
         end--;
       } else {
         break;
@@ -496,9 +506,7 @@ class RA_ExportService {
       );
     }
 
-    final payload = _decodeJsonPayload(
-      token.substring(_versionPrefix.length),
-    );
+    final payload = _decodeJsonPayload(token.substring(_versionPrefix.length));
 
     final version = payload['version'];
     if (version is! int ||
@@ -617,8 +625,7 @@ class RA_ExportService {
         uri.hasPort) {
       return false;
     }
-    if (uri.userInfo.isNotEmpty &&
-        !_digitsOnlyPattern.hasMatch(uri.userInfo)) {
+    if (uri.userInfo.isNotEmpty && !_digitsOnlyPattern.hasMatch(uri.userInfo)) {
       return false;
     }
     if (uri.path.isEmpty) return false;

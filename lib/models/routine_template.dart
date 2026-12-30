@@ -80,7 +80,7 @@ class RA_RoutineTemplate {
 class RA_RoutineTemplates {
   RA_RoutineTemplates._();
 
-  /// Mon–Fri bitmask (bits 0..4).
+  /// Mon-Fri bitmask (bits 0..4).
   static const int weekdaysMask = 0x1F;
 
   static const RA_RoutineTemplate medication = RA_RoutineTemplate(
@@ -153,7 +153,7 @@ class RA_RoutineTemplates {
     id: 'focus_hydration',
     title: 'ADHD Focus / Hydration Grid',
     routineName: 'Focus & Hydration',
-    subtitle: 'Every 90m · 8/day · Mon–Fri · Initial Ring',
+    subtitle: 'Every 90m · 8/day · Mon-Fri · Initial Ring',
     icon: Icons.water_drop_outlined,
     interval: Duration(hours: 1, minutes: 30),
     snooze: Duration(minutes: 5),
