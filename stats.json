@@ -27,11 +27,11 @@
     "fixedMonthlyAudEstimate": 0
   },
   "latest": {
-    "capturedAtUtc": "2027-01-02T14:15:46.789Z",
-    "capturedAtAwst": "2027-01-02T22:15:46+08:00",
+    "capturedAtUtc": "2027-01-02T20:21:10.792Z",
+    "capturedAtAwst": "2027-01-03T04:21:10+08:00",
     "collectionMode": "hybrid",
     "appVersion": "1.1.0+5",
-    "gitSha": "a06f6b31ab",
+    "gitSha": "623215b",
     "snapshotCount": 1,
     "kpis": {
       "realUsersTotal": null,
@@ -70,11 +70,11 @@
   },
   "timeline": [
     {
-      "capturedAtUtc": "2027-01-02T14:15:46.789Z",
-      "capturedAtAwst": "2027-01-02T22:15:46+08:00",
+      "capturedAtUtc": "2027-01-02T20:21:10.792Z",
+      "capturedAtAwst": "2027-01-03T04:21:10+08:00",
       "collectionMode": "hybrid",
       "appVersion": "1.1.0+5",
-      "gitSha": "a06f6b31ab",
+      "gitSha": "623215b",
       "sourceStatus": {
         "engineering": "ok",
         "database": "not_applicable_local_sqlite",
@@ -111,7 +111,8 @@
               "versionCodes": [
                 "5"
               ],
-              "publishingOverviewState": "staged_awaiting_human_submit_34_changes"
+              "publishingOverviewState": "submitted_for_review",
+              "submittedForReviewAwst": "2027-01-03T04:21:10+08:00"
             },
             "internalTrack": [
               {
@@ -161,9 +162,10 @@
             "window28d": "2026-12-05..2027-01-01",
             "latestProductionRelease": {
               "name": "5 (1.1.0)",
-              "date": "2027-01-02",
+              "date": "2027-01-03",
               "rolloutPct": 100,
-              "status": "staged_awaiting_human_submit_34_changes",
+              "status": "submitted_for_review",
+              "submittedForReviewAwst": "2027-01-03T04:21:10+08:00",
               "previousLiveRelease": "4 (1.0.1)",
               "previousLiveDate": "2026-10-06",
               "installs": 2,
@@ -287,7 +289,7 @@
         "complianceDocAgeDays": null
       },
       "deltasVsPrev": null,
-      "notes": "v1.1.0+5 Production release baseline (4 Model-4 AUD SKUs live, RevenueCat pro + RTDN connected, 10-locale listing + 21 refreshed screenshots + 3 CSLs + 5 (1.1.0) staged on Publishing overview awaiting final human Submit click)"
+      "notes": "v1.1.0+5 Production release submitted for Google Play review on 2027-01-03 04:21 AWST (34 changes sent for review: 5 (1.1.0) 100% Production rollout, 4 active Model-4 AUD SKUs, RevenueCat pro + RTDN connected, 10-locale listing + 21 refreshed screenshots + 3 Custom Store Listings; Play Publisher SA granted full app write permissions across rolling_alarm, streakvow, and snagsign)"
     }
   ]
 }
