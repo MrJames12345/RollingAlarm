@@ -6,15 +6,11 @@ import 'package:rolling_alarm/enums/app_theme_mode.dart';
 class RA_AppThemeScope extends InheritedWidget {
   final AppThemeModeEnum mode;
 
-  const RA_AppThemeScope({
-    super.key,
-    required this.mode,
-    required super.child,
-  });
+  const RA_AppThemeScope({super.key, required this.mode, required super.child});
 
   static AppThemeModeEnum of(BuildContext context) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<RA_AppThemeScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<RA_AppThemeScope>();
     assert(scope != null, 'RA_AppThemeScope missing above this context');
     return scope!.mode;
   }

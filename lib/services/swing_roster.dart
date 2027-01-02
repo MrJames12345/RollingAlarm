@@ -127,8 +127,11 @@ class RA_SwingRosterSchedule {
   /// and fall-back transitions never shift the day count by +/- 1.
   static int localEpochDay(DateTime dateTime) {
     final local = dateTime.toLocal();
-    return DateTime.utc(local.year, local.month, local.day)
-            .millisecondsSinceEpoch ~/
+    return DateTime.utc(
+          local.year,
+          local.month,
+          local.day,
+        ).millisecondsSinceEpoch ~/
         Duration.millisecondsPerDay;
   }
 
@@ -313,7 +316,14 @@ class RA_SwingRosterSchedule {
         continue;
       }
       final day = dateFromEpochDay(candidateEpoch);
-      final landing = DateTime(day.year, day.month, day.day, hour, minute, second);
+      final landing = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        hour,
+        minute,
+        second,
+      );
       firstOnSwingFallback ??= landing;
       if (RA_WeekdaySchedule.isDateEnabled(effectiveMask, day)) {
         return landing;
@@ -447,5 +457,6 @@ class RA_SwingRosterSchedule {
   static String exportLabel({
     required int cycleOnDays,
     required int cycleOffDays,
-  }) => '$cycleOnDays/$cycleOffDays Swing (${cycleOnDays}d On / ${cycleOffDays}d Off)';
+  }) =>
+      '$cycleOnDays/$cycleOffDays Swing (${cycleOnDays}d On / ${cycleOffDays}d Off)';
 }

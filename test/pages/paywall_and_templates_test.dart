@@ -42,10 +42,7 @@ class _MockPackage extends Mock implements Package {}
 
 class _MockStoreProduct extends Mock implements StoreProduct {}
 
-Widget _wrapApp({
-  required Widget home,
-  List<Override> overrides = const [],
-}) {
+Widget _wrapApp({required Widget home, List<Override> overrides = const []}) {
   RA_ColourStyles.apply(AppThemeModeEnum.Dark);
   return ProviderScope(
     overrides: overrides,
@@ -61,9 +58,12 @@ Widget _wrapApp({
 }
 
 Future<void> _disposeWidgetTree(WidgetTester tester, RA_Database db) async {
+  await tester.runAsync(() => GoogleFonts.pendingFonts());
+  await tester.pump();
   await tester.pumpWidget(const SizedBox.shrink());
   // Flush Drift's StreamQueryStore.markAsClosed zero-duration cleanup timer.
   await tester.pump(Duration.zero);
+  await tester.pump();
   await db.close();
 }
 
@@ -231,9 +231,9 @@ void main() {
           when(() => product.priceString).thenReturn(priceString);
           when(() => product.price).thenReturn(price);
           when(() => product.currencyCode).thenReturn('USD');
-          when(() => product.pricePerMonthString).thenReturn(
-            pricePerMonthString,
-          );
+          when(
+            () => product.pricePerMonthString,
+          ).thenReturn(pricePerMonthString);
           final pkg = _MockPackage();
           when(() => pkg.identifier).thenReturn(pkgId);
           when(() => pkg.storeProduct).thenReturn(product);
@@ -268,12 +268,9 @@ void main() {
 
         final offering = _MockOffering();
         when(() => offering.identifier).thenReturn('default');
-        when(() => offering.availablePackages).thenReturn([
-          foundingPkg,
-          lifetimePkg,
-          annualPkg,
-          monthlyPkg,
-        ]);
+        when(
+          () => offering.availablePackages,
+        ).thenReturn([foundingPkg, lifetimePkg, annualPkg, monthlyPkg]);
         when(() => offering.lifetime).thenReturn(lifetimePkg);
         when(() => offering.annual).thenReturn(annualPkg);
         when(() => offering.monthly).thenReturn(monthlyPkg);
@@ -346,7 +343,9 @@ void main() {
               overrides: [
                 RA_DatabaseProvider.overrideWithValue(db),
                 OfferingsProvider.overrideWith((ref) async => null),
-                RevenueCatProProvider.overrideWith((ref) => rcController.stream),
+                RevenueCatProProvider.overrideWith(
+                  (ref) => rcController.stream,
+                ),
               ],
               home: Scaffold(
                 body: Builder(
@@ -449,23 +448,27 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Quick Templates strip hides PRO badge when user is Pro',
-      (tester) async {
+    testWidgets('Quick Templates strip hides PRO badge when user is Pro', (
+      tester,
+    ) async {
+      try {
         await tester.pumpWidget(
           _wrapApp(
             overrides: [IsProProvider.overrideWithValue(true)],
-            home: Scaffold(
-              body: RA_QuickTemplatesStrip(onSelect: (_) {}),
-            ),
+            home: Scaffold(body: RA_QuickTemplatesStrip(onSelect: (_) {})),
           ),
         );
         await tester.pump();
 
         expect(find.text('ADHD Focus / Hydration Grid'), findsOneWidget);
         expect(find.byType(RA_ProBadge), findsNothing);
-      },
-    );
+      } finally {
+        await tester.runAsync(() => GoogleFonts.pendingFonts());
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
+    });
 
     testWidgets(
       'RoutineEditPage free user selecting Pro template sees Actual Dismissal SnackBar and Fade-In / Classic Interval open PaywallPage',
@@ -763,7 +766,9 @@ void main() {
             _wrapApp(
               overrides: [
                 RA_DatabaseProvider.overrideWithValue(db),
-                WallClockSecondProvider.overrideWith((ref) => Stream.value(now)),
+                WallClockSecondProvider.overrideWith(
+                  (ref) => Stream.value(now),
+                ),
                 OfferingsProvider.overrideWith((ref) async => null),
                 IsProProvider.overrideWithValue(false),
               ],
@@ -774,7 +779,10 @@ void main() {
           await tester.pump(const Duration(milliseconds: 200));
 
           expect(find.textContaining('Day-1 Founding Offer'), findsOneWidget);
-          expect(find.textContaining('8/6 Swing · Day 1 of 8 ON'), findsOneWidget);
+          expect(
+            find.textContaining('8/6 Swing · Day 1 of 8 ON'),
+            findsOneWidget,
+          );
 
           // Tapping banner opens PaywallPage with the Day-1 trigger copy.
           await tester.tap(find.textContaining('Day-1 Founding Offer'));
@@ -902,7 +910,9 @@ void main() {
           await tester.enterText(find.byType(TextField).first, 'Site Swing');
           await tester.pump();
 
-          final swingToggle = find.text('Swing Roster Cycle (FIFO / Shift Work)');
+          final swingToggle = find.text(
+            'Swing Roster Cycle (FIFO / Shift Work)',
+          );
           await tester.ensureVisible(swingToggle);
           await tester.pump();
           await tester.tap(swingToggle);
@@ -919,7 +929,10 @@ void main() {
           await tester.tap(find.text('4 On / 4 Off'));
           await tester.pump();
           expect(find.byType(PaywallPage), findsNothing);
-          expect(find.textContaining('4/4 Swing · Day 1 of 4 ON'), findsOneWidget);
+          expect(
+            find.textContaining('4/4 Swing · Day 1 of 4 ON'),
+            findsOneWidget,
+          );
 
           // Pro 2/1 (14/7) chip opens PaywallPage for Free users.
           await tester.ensureVisible(find.text('2/1 (14/7)'));
@@ -1064,10 +1077,7 @@ void main() {
           await tester.pump();
 
           unawaited(
-            RA_showImportDialog(
-              hostCtx,
-              onImport: (text) async => true,
-            ),
+            RA_showImportDialog(hostCtx, onImport: (text) async => true),
           );
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
@@ -1195,7 +1205,10 @@ void main() {
                 OfferingsProvider.overrideWith((ref) async => null),
                 IsProProvider.overrideWithValue(true),
               ],
-              home: RoutineEditPage(dbPath: ':memory:', existingRoutine: existing),
+              home: RoutineEditPage(
+                dbPath: ':memory:',
+                existingRoutine: existing,
+              ),
             ),
           );
           await tester.pump();
@@ -1203,7 +1216,9 @@ void main() {
 
           // Inline conflict error is displayed and Save refuses to pop/persist.
           expect(
-            find.textContaining('No calendar day matches both this swing cycle'),
+            find.textContaining(
+              'No calendar day matches both this swing cycle',
+            ),
             findsOneWidget,
           );
           await tester.tap(find.text('Save'));
@@ -1269,7 +1284,9 @@ void main() {
             _wrapApp(
               overrides: [
                 RA_DatabaseProvider.overrideWithValue(db),
-                WallClockSecondProvider.overrideWith((ref) => Stream.value(now)),
+                WallClockSecondProvider.overrideWith(
+                  (ref) => Stream.value(now),
+                ),
                 OfferingsProvider.overrideWith((ref) async => null),
                 IsProProvider.overrideWithValue(false),
               ],

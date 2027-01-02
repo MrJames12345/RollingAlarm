@@ -112,16 +112,15 @@ void main() {
           }
         }
 
-        final expectedClock = DateFormat('hh:mm a').format(nextTrigger.toLocal());
+        final expectedClock = DateFormat(
+          'hh:mm a',
+        ).format(nextTrigger.toLocal());
         expect(saved['routine_${activeWithState}_name'], equals('Hydrate'));
         expect(
           saved['routine_${activeWithState}_next_alarm_time'],
           equals(expectedClock),
         );
-        expect(
-          saved['routine_${activeWithState}_interval_time'],
-          equals('1h'),
-        );
+        expect(saved['routine_${activeWithState}_interval_time'], equals('1h'));
         expect(
           saved['routine_${activeWithState}_dismissals_today'],
           equals('2'),
@@ -132,14 +131,8 @@ void main() {
           saved['routine_${activeNoState}_next_alarm_time'],
           equals('--:--'),
         );
-        expect(
-          saved['routine_${activeNoState}_interval_time'],
-          equals('30m'),
-        );
-        expect(
-          saved['routine_${activeNoState}_dismissals_today'],
-          equals('0'),
-        );
+        expect(saved['routine_${activeNoState}_interval_time'], equals('30m'));
+        expect(saved['routine_${activeNoState}_dismissals_today'], equals('0'));
         expect(saved.length, equals(8));
 
         // updateWidget must be called strictly AFTER all saveWidgetData calls.

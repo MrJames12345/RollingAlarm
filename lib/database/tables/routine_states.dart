@@ -18,7 +18,8 @@ class RoutineStates extends Table {
   DateTimeColumn get TimesRingDay => dateTime().nullable()();
 
   /// Bonus daily cap additions for the current [TimesRingDay].
-  IntColumn get ExtraMaxTimesToday => integer().withDefault(const Constant(0))();
+  IntColumn get ExtraMaxTimesToday =>
+      integer().withDefault(const Constant(0))();
 
   BoolColumn get IsRinging => boolean().withDefault(const Constant(false))();
   DateTimeColumn get LastDismissedAt => dateTime().nullable()();

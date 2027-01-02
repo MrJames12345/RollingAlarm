@@ -165,9 +165,7 @@ class RA_Database extends _$RA_Database {
         final rows = await customSelect(
           'SELECT COUNT(*) AS cnt FROM routines',
         ).get();
-        final existingCount = rows.isNotEmpty
-            ? rows.first.read<int>('cnt')
-            : 0;
+        final existingCount = rows.isNotEmpty ? rows.first.read<int>('cnt') : 0;
         if (existingCount > 0) {
           await customStatement(
             'INSERT OR REPLACE INTO app_meta ("key", "value", "updated_at") '

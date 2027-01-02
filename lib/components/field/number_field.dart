@@ -30,87 +30,103 @@ Widget RA_NumberField({
       ? RA_ColourStyles.valueText
       : RA_ColourStyles.mutedPrimary;
 
-  return Opacity(
-    opacity: enabled ? 1 : 0.55,
-    child: DecoratedBox(
-      decoration: RA_ShapeStyles.elevatedSurface(),
-      child: Padding(
-        padding: const EdgeInsets.all(RA_ShapeStyles.space16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: RA_TextStyles.tinyFont.copyWith(color: labelColor),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: RA_ShapeStyles.space8),
-                  AnimatedSwitcher(
-                    duration: RA_ShapeStyles.pressFeedbackDuration * 2,
-                    switchInCurve: Curves.easeOut,
-                    switchOutCurve: Curves.easeIn,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.2),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
-                    child: Text(
-                      '$value',
-                      key: ValueKey(value),
-                      style: RA_TextStyles.largeFont.copyWith(
-                        color: valueColor,
-                        fontFeatures: RA_TextStyles.tabularFeatures,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Column(
+  return Builder(
+    builder: (context) {
+      final disableAnimations = MediaQuery.disableAnimationsOf(context);
+      return Opacity(
+        opacity: enabled ? 1 : 0.55,
+        child: DecoratedBox(
+          decoration: RA_ShapeStyles.elevatedSurface(),
+          child: Padding(
+            padding: const EdgeInsets.all(RA_ShapeStyles.space16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _StepperTap(
-                  icon: Icons.keyboard_arrow_up,
-                  onTap: enabled && value < max
-                      ? () {
-                          RA_Haptics.heavyUnawaited();
-                          onChanged(value + 1);
-                        }
-                      : null,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: RA_TextStyles.tinyFont.copyWith(
+                          color: labelColor,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: RA_ShapeStyles.space8),
+                      AnimatedSwitcher(
+                        duration: disableAnimations
+                            ? Duration.zero
+                            : RA_ShapeStyles.pressFeedbackDuration * 2,
+                        switchInCurve: Curves.easeOut,
+                        switchOutCurve: Curves.easeIn,
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.2),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        ),
+                        child: Text(
+                          '$value',
+                          key: ValueKey(value),
+                          style: RA_TextStyles.largeFont.copyWith(
+                            color: valueColor,
+                            fontFeatures: RA_TextStyles.tabularFeatures,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                _StepperTap(
-                  icon: Icons.keyboard_arrow_down,
-                  onTap: enabled && value > min
-                      ? () {
-                          RA_Haptics.heavyUnawaited();
-                          onChanged(value - 1);
-                        }
-                      : null,
+                Column(
+                  children: [
+                    _StepperTap(
+                      icon: Icons.keyboard_arrow_up,
+                      tooltip: 'Increase $label',
+                      onTap: enabled && value < max
+                          ? () {
+                              RA_Haptics.heavyUnawaited();
+                              onChanged(value + 1);
+                            }
+                          : null,
+                    ),
+                    _StepperTap(
+                      icon: Icons.keyboard_arrow_down,
+                      tooltip: 'Decrease $label',
+                      onTap: enabled && value > min
+                          ? () {
+                              RA_Haptics.heavyUnawaited();
+                              onChanged(value - 1);
+                            }
+                          : null,
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
-Widget _StepperTap({required IconData icon, required VoidCallback? onTap}) {
+Widget _StepperTap({
+  required IconData icon,
+  required String tooltip,
+  required VoidCallback? onTap,
+}) {
   return RA_PressScale(
     enabled: onTap != null,
     pressedScale: 0.9,
     child: IconButton(
       onPressed: onTap,
+      tooltip: tooltip,
       icon: Icon(icon),
       color: onTap == null
           ? RA_ColourStyles.primary.withValues(alpha: 0.25)
@@ -122,7 +138,6 @@ Widget _StepperTap({required IconData icon, required VoidCallback? onTap}) {
         minHeight: RA_ShapeStyles.minTouchTarget,
       ),
       padding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
     ),
   );
 }

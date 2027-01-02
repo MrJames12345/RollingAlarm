@@ -5,10 +5,7 @@ import 'package:rolling_alarm/styles.dart';
 /// User choice from [RA_showUnsavedChangesDialog].
 ///
 /// `null` means Cancel or dismiss without continuing.
-enum RA_UnsavedChangesChoice {
-  discardAndContinue,
-  saveAndContinue,
-}
+enum RA_UnsavedChangesChoice { discardAndContinue, saveAndContinue }
 
 /// Asks how to handle leaving (or continuing) with unsaved routine edits.
 Future<RA_UnsavedChangesChoice?> RA_showUnsavedChangesDialog(
@@ -29,10 +26,7 @@ Future<RA_UnsavedChangesChoice?> RA_showUnsavedChangesDialog(
         ),
       ),
       actions: [
-        RA_DialogButton(
-          'Cancel',
-          () => Navigator.pop(ctx),
-        ),
+        RA_DialogButton('Cancel', () => Navigator.pop(ctx)),
         RA_DialogButton(
           'Discard & Continue',
           () => Navigator.pop(ctx, RA_UnsavedChangesChoice.discardAndContinue),

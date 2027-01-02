@@ -406,7 +406,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                   ),
                   const SizedBox(height: RA_ShapeStyles.space8),
                   Text(
-                    'Built for medication cadences, shift rosters, and zero-drift routines - 100% offline privacy.',
+                    'Built for medication cadences, shift rosters, and zero-drift routines, with 100% offline privacy.',
                     style: RA_TextStyles.smallFont.copyWith(
                       color: RA_ColourStyles.mutedPrimary,
                       height: 1.4,

@@ -336,7 +336,8 @@ void main() {
         expect(singleCode, startsWith('RA1:'));
         final decoded = RA_ExportService.decodeExportString(singleCode);
         final first =
-            (decoded['routines'] as List<Object?>).first as Map<Object?, Object?>;
+            (decoded['routines'] as List<Object?>).first
+                as Map<Object?, Object?>;
         expect(first['CycleOnDays'], equals(8));
         expect(first['CycleOffDays'], equals(6));
         expect(first['CycleAnchorEpochDay'], equals(anchorDay));
@@ -517,7 +518,10 @@ void main() {
         // 1. Space-munged URL where real '+' characters became literal spaces
         final spaceMungedUrl =
             'Check this link https://casellaweb.com.au/rolling-alarm?utm_source=reddit&preset=RA1:${rawB64.replaceAll('+', ' ')} works great!';
-        expect(RA_ExportService.tryExtractValidPreset(spaceMungedUrl), equals(code));
+        expect(
+          RA_ExportService.tryExtractValidPreset(spaceMungedUrl),
+          equals(code),
+        );
         expect(
           (await RA_ExportService.importFromBase64(db, spaceMungedUrl)).length,
           equals(1),
@@ -526,7 +530,10 @@ void main() {
         // 2. Scheme-less URL copied from address bar with percent-encoded base64
         final schemelessUrl =
             'casellaweb.com.au/rolling-alarm?preset=RA1:$encodedB64';
-        expect(RA_ExportService.tryExtractValidPreset(schemelessUrl), equals(code));
+        expect(
+          RA_ExportService.tryExtractValidPreset(schemelessUrl),
+          equals(code),
+        );
 
         // 3. Direct copied `?preset=` value `RA1:...%2B...%3D`
         final directPercentEncoded = 'RA1:$encodedB64';
@@ -785,7 +792,8 @@ void main() {
           expect(
             routine.AudioUri,
             isNull,
-            reason: 'Expected hostile AudioUri to be stripped for ${routine.Name}',
+            reason:
+                'Expected hostile AudioUri to be stripped for ${routine.Name}',
           );
         }
 
@@ -888,11 +896,8 @@ void main() {
         final extraEncoded =
             'RA1:${base64Encode(utf8.encode(jsonEncode(extraPayload)))}';
         await expectLater(
-          () => RA_ExportService.importFromBase64(
-            db,
-            extraEncoded,
-            isPro: false,
-          ),
+          () =>
+              RA_ExportService.importFromBase64(db, extraEncoded, isPro: false),
           throwsA(isA<FormatException>()),
         );
         expect(await db.countLiveRoutines(), equals(2));

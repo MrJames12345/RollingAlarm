@@ -8,12 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Selectable monetization tiers on [PaywallPage].
-enum RA_PurchaseTier {
-  foundingLifetime,
-  lifetime,
-  annual,
-  monthly,
-}
+enum RA_PurchaseTier { foundingLifetime, lifetime, annual, monthly }
 
 extension PurchaseTierDetails on RA_PurchaseTier {
   String get sku => switch (this) {
@@ -418,10 +413,9 @@ class RA_PurchaseService {
       if (pkg != null) {
         result = await Purchases.purchase(PurchaseParams.package(pkg));
       } else {
-        final products = await Purchases.getProducts(
-          [tier.sku],
-          productCategory: tier.productCategory,
-        );
+        final products = await Purchases.getProducts([
+          tier.sku,
+        ], productCategory: tier.productCategory);
         if (products.isEmpty) {
           return RA_PurchaseOutcome(
             status: RA_PurchaseStatus.productUnavailable,

@@ -235,7 +235,10 @@ class RA_PermissionService {
         shape: const RoundedRectangleBorder(
           borderRadius: RA_ShapeStyles.largeBorderRadius,
         ),
-        title: Text('Lock-Screen Alarm Alerts', style: RA_TextStyles.mediumFont),
+        title: Text(
+          'Lock-Screen Alarm Alerts',
+          style: RA_TextStyles.mediumFont,
+        ),
         content: Text(
           'On Android 14 and newer, Rolling Alarm needs Full-Screen Alert access to wake your screen and show snooze and dismiss controls over your lock screen when an alarm rings.',
           style: RA_TextStyles.smallFont.copyWith(height: 1.35),

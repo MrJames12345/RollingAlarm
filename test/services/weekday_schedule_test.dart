@@ -65,33 +65,36 @@ void main() {
       );
     });
 
-    test('deferToEnabledDay resumes at local day-start on next enabled day', () {
-      // Wednesday 15:30; Mon–Fri only (bits 0..4).
-      const weekdays = 0x1F;
-      final wed = DateTime(2026, 7, 29, 15, 30);
-      expect(wed.weekday, DateTime.wednesday);
-      expect(RA_WeekdaySchedule.deferToEnabledDay(wed, weekdays), wed);
+    test(
+      'deferToEnabledDay resumes at local day-start on next enabled day',
+      () {
+        // Wednesday 15:30; Mon–Fri only (bits 0..4).
+        const weekdays = 0x1F;
+        final wed = DateTime(2026, 7, 29, 15, 30);
+        expect(wed.weekday, DateTime.wednesday);
+        expect(RA_WeekdaySchedule.deferToEnabledDay(wed, weekdays), wed);
 
-      final sat = DateTime(2026, 8, 1, 9, 0); // Saturday
-      expect(sat.weekday, DateTime.saturday);
-      final mondayMidnight = RA_WeekdaySchedule.deferToEnabledDay(
-        sat,
-        weekdays,
-        dayStartSeconds: 0,
-      );
-      expect(mondayMidnight, DateTime(2026, 8, 3, 0, 0)); // Monday 12:00 AM
-      expect(mondayMidnight.isUtc, isFalse);
-      expect(mondayMidnight.hour, 0);
-      expect(mondayMidnight.minute, 0);
+        final sat = DateTime(2026, 8, 1, 9, 0); // Saturday
+        expect(sat.weekday, DateTime.saturday);
+        final mondayMidnight = RA_WeekdaySchedule.deferToEnabledDay(
+          sat,
+          weekdays,
+          dayStartSeconds: 0,
+        );
+        expect(mondayMidnight, DateTime(2026, 8, 3, 0, 0)); // Monday 12:00 AM
+        expect(mondayMidnight.isUtc, isFalse);
+        expect(mondayMidnight.hour, 0);
+        expect(mondayMidnight.minute, 0);
 
-      final mondaySix = RA_WeekdaySchedule.deferToEnabledDay(
-        sat,
-        weekdays,
-        dayStartSeconds: 6 * 3600,
-      );
-      expect(mondaySix, DateTime(2026, 8, 3, 6, 0));
-      expect(mondaySix.isUtc, isFalse);
-    });
+        final mondaySix = RA_WeekdaySchedule.deferToEnabledDay(
+          sat,
+          weekdays,
+          dayStartSeconds: 6 * 3600,
+        );
+        expect(mondaySix, DateTime(2026, 8, 3, 6, 0));
+        expect(mondaySix.isUtc, isFalse);
+      },
+    );
 
     test('deferToEnabledDay wraps the weekend for a single-day mask', () {
       const fridayOnly = 1 << 4;
@@ -109,7 +112,10 @@ void main() {
 
     test('isEveryDay treats zero and allDaysMask the same', () {
       expect(RA_WeekdaySchedule.isEveryDay(0), isTrue);
-      expect(RA_WeekdaySchedule.isEveryDay(RA_WeekdaySchedule.allDaysMask), isTrue);
+      expect(
+        RA_WeekdaySchedule.isEveryDay(RA_WeekdaySchedule.allDaysMask),
+        isTrue,
+      );
       expect(RA_WeekdaySchedule.isEveryDay(0x1F), isFalse);
     });
 

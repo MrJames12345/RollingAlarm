@@ -41,4 +41,3 @@ extension AlarmSoundSourceDetails on RA_AlarmSoundSource {
     _ => RA_AlarmSoundSource.deviceDefault,
   };
 }
-

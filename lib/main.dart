@@ -112,9 +112,7 @@ class RollingAlarmApp extends ConsumerWidget {
         mode: themeMode,
         child: RA_ThemeRebuildGate(
           mode: themeMode,
-          child: RA_AlarmRingPresenter(
-            child: child ?? const SizedBox.shrink(),
-          ),
+          child: RA_AlarmRingPresenter(child: child ?? const SizedBox.shrink()),
         ),
       ),
       theme: RA_AppTheme.themeData(),

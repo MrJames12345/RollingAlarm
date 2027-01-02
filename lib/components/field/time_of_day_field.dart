@@ -70,45 +70,53 @@ class RA_TimeOfDayField extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(_sheetTitle, style: RA_TextStyles.mediumFont),
-                    ),
-                    RA_DialogButton(
-                      'Cancel',
-                      () => Navigator.pop(sheetContext),
-                    ),
-                    RA_DialogButton(
-                      'Done',
-                      () => Navigator.pop(sheetContext, draft),
-                      color: RA_ColourStyles.secondary,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: RA_ShapeStyles.space8),
-                SizedBox(
-                  height: 196,
-                  child: CupertinoTheme(
-                    data: CupertinoThemeData(
-                      brightness: RA_ColourStyles.brightness,
-                      primaryColor: RA_ColourStyles.secondary,
-                      textTheme: CupertinoTextThemeData(
-                        dateTimePickerTextStyle: RA_TextStyles.largeFont
-                            .copyWith(color: RA_ColourStyles.primary),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _sheetTitle,
+                          style: RA_TextStyles.mediumFont,
+                        ),
+                      ),
+                      RA_DialogButton(
+                        'Cancel',
+                        () => Navigator.pop(sheetContext),
+                      ),
+                      RA_DialogButton(
+                        'Done',
+                        () => Navigator.pop(sheetContext, draft),
+                        color: RA_ColourStyles.secondary,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: RA_ShapeStyles.space8),
+                  SizedBox(
+                    height: 196,
+                    child: CupertinoTheme(
+                      data: CupertinoThemeData(
+                        brightness: RA_ColourStyles.brightness,
+                        primaryColor: RA_ColourStyles.secondary,
+                        textTheme: CupertinoTextThemeData(
+                          dateTimePickerTextStyle: RA_TextStyles.largeFont
+                              .copyWith(color: RA_ColourStyles.primary),
+                        ),
+                      ),
+                      child: CupertinoDatePicker(
+                        mode: CupertinoDatePickerMode.time,
+                        initialDateTime: _asDateTime(draft),
+                        use24hFormat: MediaQuery.alwaysUse24HourFormatOf(
+                          context,
+                        ),
+                        onDateTimeChanged: (next) {
+                          draft = TimeOfDay(
+                            hour: next.hour,
+                            minute: next.minute,
+                          );
+                        },
                       ),
                     ),
-                    child: CupertinoDatePicker(
-                      mode: CupertinoDatePickerMode.time,
-                      initialDateTime: _asDateTime(draft),
-                      use24hFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-                      onDateTimeChanged: (next) {
-                        draft = TimeOfDay(hour: next.hour, minute: next.minute);
-                      },
-                    ),
                   ),
-                ),
-              ],
+                ],
               ),
             ),
           ),

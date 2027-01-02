@@ -75,7 +75,9 @@ class RA_DailyRingLimit {
       now: now,
       dayStartSeconds: dayStartSeconds,
     );
-    final isSameDay = timesRingDay != null && isSamePeriod(timesRingDay, now, dayStartSeconds);
+    final isSameDay =
+        timesRingDay != null &&
+        isSamePeriod(timesRingDay, now, dayStartSeconds);
     final effectiveExtra = isSameDay ? extraMaxTimesToday : 0;
     return count < (maxTimesPerDay + effectiveExtra);
   }
@@ -104,7 +106,9 @@ class RA_DailyRingLimit {
       now: now,
       dayStartSeconds: dayStartSeconds,
     );
-    final isSameDay = timesRingDay != null && isSamePeriod(timesRingDay, now, dayStartSeconds);
+    final isSameDay =
+        timesRingDay != null &&
+        isSamePeriod(timesRingDay, now, dayStartSeconds);
     final effectiveExtra = isSameDay ? extraMaxTimesToday : 0;
     if (count >= (maxTimesPerDay + effectiveExtra)) {
       return nextCalendarDayStart(now, dayStartSeconds);
@@ -146,7 +150,14 @@ class RA_DailyRingLimit {
     final hour = offset ~/ 3600;
     final minute = (offset % 3600) ~/ 60;
     final second = offset % 60;
-    return DateTime(local.year, local.month, local.day + 1, hour, minute, second);
+    return DateTime(
+      local.year,
+      local.month,
+      local.day + 1,
+      hour,
+      minute,
+      second,
+    );
   }
 
   /// First trigger when creating or importing a routine.
@@ -254,14 +265,16 @@ class RA_DailyRingLimit {
         oldMaxTimesPerDayEnabled != newMaxTimesPerDayEnabled ||
         (oldMaxTimesPerDayEnabled &&
             newMaxTimesPerDayEnabled &&
-            (oldMaxTimesPerDay != newMaxTimesPerDay || oldExtraMaxTimesToday != newExtraMaxTimesToday));
+            (oldMaxTimesPerDay != newMaxTimesPerDay ||
+                oldExtraMaxTimesToday != newExtraMaxTimesToday));
 
     final swingChanged =
         oldCycleOnDays != newCycleOnDays ||
         oldCycleOffDays != newCycleOffDays ||
         oldCycleAnchorEpochDay != newCycleAnchorEpochDay;
 
-    final oldSameDay = timesRingDay != null && isSamePeriod(timesRingDay, now, oldStart);
+    final oldSameDay =
+        timesRingDay != null && isSamePeriod(timesRingDay, now, oldStart);
     final oldEffectiveExtra = oldSameDay ? oldExtraMaxTimesToday : 0;
     final wasAtCap = isAtOrOverCap(
       count: count,
@@ -270,7 +283,8 @@ class RA_DailyRingLimit {
       extraMaxTimesToday: oldEffectiveExtra,
     );
 
-    final newSameDay = timesRingDay != null && isSamePeriod(timesRingDay, now, newStart);
+    final newSameDay =
+        timesRingDay != null && isSamePeriod(timesRingDay, now, newStart);
     final newEffectiveExtra = newSameDay ? newExtraMaxTimesToday : 0;
     final isAtCap = isAtOrOverCap(
       count: count,
@@ -295,7 +309,10 @@ class RA_DailyRingLimit {
       );
     } else if (swingChanged &&
         !isAtCap &&
-        isPeriodStartTrigger(trigger: previousNext, dayStartSeconds: oldStart)) {
+        isPeriodStartTrigger(
+          trigger: previousNext,
+          dayStartSeconds: oldStart,
+        )) {
       // If swing settings changed while parked on a day-start (e.g. R&R off-swing),
       // recompute cleanly from today before applying the new swing + weekday rules.
       candidate = newMaxTimesPerDayEnabled
@@ -396,7 +413,8 @@ class RA_DailyRingLimit {
       now: now,
       dayStartSeconds: dayStart,
     );
-    final isSameDay = timesRingDay != null && isSamePeriod(timesRingDay, now, dayStart);
+    final isSameDay =
+        timesRingDay != null && isSamePeriod(timesRingDay, now, dayStart);
     final effectiveExtra = isSameDay ? extraMaxTimesToday : 0;
     final wasAtCap = isAtOrOverCap(
       count: priorCount,

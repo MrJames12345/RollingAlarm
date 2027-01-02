@@ -18,9 +18,8 @@ extension RoutineSwipeActionEnumX on RoutineSwipeActionEnum {
   /// When [isPaused] is true and the action is Pause, uses resume green.
   Color color({bool isPaused = false}) => switch (this) {
     RoutineSwipeActionEnum.Mute => RA_ColourStyles.sleepIndigo,
-    RoutineSwipeActionEnum.Pause => isPaused
-        ? RA_ColourStyles.oliveMist
-        : RA_ColourStyles.pauseOchre,
+    RoutineSwipeActionEnum.Pause =>
+      isPaused ? RA_ColourStyles.oliveMist : RA_ColourStyles.pauseOchre,
     RoutineSwipeActionEnum.ResetInterval => RA_ColourStyles.secondary,
     RoutineSwipeActionEnum.AddForToday => RA_ColourStyles.oliveMist,
     RoutineSwipeActionEnum.Delete => RA_ColourStyles.softCoral,

@@ -1,4 +1,1 @@
-enum DriftCompensationTypeCodeEnum {
-  ActualDismissal,
-  InitialRing,
-}
+enum DriftCompensationTypeCodeEnum { ActualDismissal, InitialRing }

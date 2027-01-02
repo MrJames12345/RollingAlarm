@@ -14,8 +14,7 @@ class LogEntries extends Table {
   BoolColumn get WasMuted => boolean().withDefault(const Constant(false))();
 
   // Audit columns
-  DateTimeColumn get CreatedAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get CreatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get ModifiedAt => dateTime().nullable()();
   BoolColumn get Deleted => boolean().withDefault(const Constant(false))();
 }

@@ -16,18 +16,18 @@ InputDecoration RA_InputDecoration({
   final idleSide = hasError
       ? const BorderSide(color: RA_ColourStyles.softCoral, width: 1.5)
       : dense
-          ? BorderSide(
-              color: RA_ColourStyles.secondary.withValues(
-                alpha: isLight ? 0.32 : 0.22,
-              ),
-            )
-          : BorderSide(color: RA_ShapeStyles.idleSurfaceBorder);
+      ? BorderSide(
+          color: RA_ColourStyles.secondary.withValues(
+            alpha: isLight ? 0.32 : 0.22,
+          ),
+        )
+      : BorderSide(color: RA_ShapeStyles.idleSurfaceBorder);
   final focusedSide = BorderSide(
     color: hasError
         ? RA_ColourStyles.softCoral
         : dense
-            ? RA_ColourStyles.secondary.withValues(alpha: 0.75)
-            : RA_ColourStyles.secondary.withValues(alpha: 0.4),
+        ? RA_ColourStyles.secondary.withValues(alpha: 0.75)
+        : RA_ColourStyles.secondary.withValues(alpha: 0.4),
     width: 1.5,
   );
 

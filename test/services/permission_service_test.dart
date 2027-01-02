@@ -14,6 +14,13 @@ import 'package:rolling_alarm/services/permissions.dart';
 import 'package:rolling_alarm/styles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+Future<void> _flushPendingFonts(WidgetTester tester) async {
+  await tester.runAsync(() => GoogleFonts.pendingFonts());
+  await tester.pump();
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+}
+
 void main() {
   const permissionChannel = MethodChannel(
     'flutter.baseflow.com/permissions/methods',
@@ -52,8 +59,7 @@ void main() {
             if (onRequestPermissionOverride != null) {
               final custom = await onRequestPermissionOverride!(call);
               return <int, int>{
-                for (final id in ids)
-                  id: custom ?? permissionStatuses[id] ?? 0,
+                for (final id in ids) id: custom ?? permissionStatuses[id] ?? 0,
               };
             }
             return <int, int>{
@@ -155,32 +161,37 @@ void main() {
         mockCanUseFsi = true;
 
         late BuildContext ctx;
-        await tester.pumpWidget(buildHost((c) => ctx = c));
+        try {
+          await tester.pumpWidget(buildHost((c) => ctx = c));
 
-        await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
+          await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
 
-        expect(requestedPermissions, equals([Permission.notification.value]));
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('ra_perm_notif_prompted'), isTrue);
+          expect(requestedPermissions, equals([Permission.notification.value]));
+          final prefs = await SharedPreferences.getInstance();
+          expect(prefs.getBool('ra_perm_notif_prompted'), isTrue);
 
-        // Second invocation must not re-prompt notifications or exact alarms.
-        requestedPermissions.clear();
-        await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
-        expect(requestedPermissions, isEmpty);
+          // Second invocation must not re-prompt notifications or exact alarms.
+          requestedPermissions.clear();
+          await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
+          expect(requestedPermissions, isEmpty);
+        } finally {
+          await _flushPendingFonts(tester);
+        }
       },
     );
 
-    testWidgets(
-      'requests SCHEDULE_EXACT_ALARM on API 31-32 when denied',
-      (tester) async {
-        permissionStatuses[Permission.notification.value] =
-            PermissionStatus.granted.index;
-        permissionStatuses[Permission.scheduleExactAlarm.value] =
-            PermissionStatus.denied.index;
-        mockSdkInt = 32;
-        mockCanScheduleExact = false;
+    testWidgets('requests SCHEDULE_EXACT_ALARM on API 31-32 when denied', (
+      tester,
+    ) async {
+      permissionStatuses[Permission.notification.value] =
+          PermissionStatus.granted.index;
+      permissionStatuses[Permission.scheduleExactAlarm.value] =
+          PermissionStatus.denied.index;
+      mockSdkInt = 32;
+      mockCanScheduleExact = false;
 
-        late BuildContext ctx;
+      late BuildContext ctx;
+      try {
         await tester.pumpWidget(buildHost((c) => ctx = c));
 
         await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
@@ -189,8 +200,10 @@ void main() {
           requestedPermissions,
           equals([Permission.scheduleExactAlarm.value]),
         );
-      },
-    );
+      } finally {
+        await _flushPendingFonts(tester);
+      }
+    });
 
     testWidgets(
       'Android 14+ shows Lock-Screen Alarm Alerts dialog once and opens settings on confirmation',
@@ -235,6 +248,7 @@ void main() {
           expect(find.text('Lock-Screen Alarm Alerts'), findsNothing);
           expect(notifChannelCalls, isEmpty);
         } finally {
+          await _flushPendingFonts(tester);
           debugDefaultTargetPlatformOverride = previousPlatform;
         }
       },
@@ -252,22 +266,26 @@ void main() {
         onRequestPermissionOverride = (_) => notifCompleter.future;
 
         late BuildContext ctx;
-        await tester.pumpWidget(buildHost((c) => ctx = c));
+        try {
+          await tester.pumpWidget(buildHost((c) => ctx = c));
 
-        final future = RA_PermissionService.ensureCoreAlarmPermissions(ctx);
-        await tester.pump();
+          final future = RA_PermissionService.ensureCoreAlarmPermissions(ctx);
+          await tester.pump();
 
-        // Unmount host while notification request is still in flight.
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
+          // Unmount host while notification request is still in flight.
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
 
-        notifCompleter.complete(PermissionStatus.granted.index);
-        await future;
+          notifCompleter.complete(PermissionStatus.granted.index);
+          await future;
 
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('ra_perm_notif_prompted'), isTrue);
-        // Must remain unset because the FSI dialog was never displayed.
-        expect(prefs.getBool('ra_perm_fsi_prompted'), isNull);
+          final prefs = await SharedPreferences.getInstance();
+          expect(prefs.getBool('ra_perm_notif_prompted'), isTrue);
+          // Must remain unset because the FSI dialog was never displayed.
+          expect(prefs.getBool('ra_perm_fsi_prompted'), isNull);
+        } finally {
+          await _flushPendingFonts(tester);
+        }
       },
     );
 
@@ -308,32 +326,36 @@ void main() {
         mockManufacturer = 'xiaomi';
 
         late BuildContext ctx;
-        await tester.pumpWidget(buildHost((c) => ctx = c));
+        try {
+          await tester.pumpWidget(buildHost((c) => ctx = c));
 
-        final future = RA_PermissionService.ensureCoreAlarmPermissions(ctx);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 250));
+          final future = RA_PermissionService.ensureCoreAlarmPermissions(ctx);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 250));
 
-        expect(find.byType(RA_OemBatteryGuideSheet), findsOneWidget);
-        expect(find.text('Keep Xiaomi Alarms Reliable'), findsOneWidget);
-        expect(find.text('Allow Unrestricted Battery'), findsOneWidget);
-        expect(find.text('Later'), findsOneWidget);
+          expect(find.byType(RA_OemBatteryGuideSheet), findsOneWidget);
+          expect(find.text('Keep Xiaomi Alarms Reliable'), findsOneWidget);
+          expect(find.text('Allow Unrestricted Battery'), findsOneWidget);
+          expect(find.text('Later'), findsOneWidget);
 
-        await tester.tap(find.text('Allow Unrestricted Battery'));
-        await tester.pumpAndSettle();
-        await future;
+          await tester.tap(find.text('Allow Unrestricted Battery'));
+          await tester.pumpAndSettle();
+          await future;
 
-        expect(batteryRequestCount, equals(1));
-        final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getBool(RA_PermissionService.oemBatteryPromptedKey),
-          isTrue,
-        );
+          expect(batteryRequestCount, equals(1));
+          final prefs = await SharedPreferences.getInstance();
+          expect(
+            prefs.getBool(RA_PermissionService.oemBatteryPromptedKey),
+            isTrue,
+          );
 
-        // Second call must not re-show the one-time sheet.
-        await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
-        await tester.pump();
-        expect(find.byType(RA_OemBatteryGuideSheet), findsNothing);
+          // Second call must not re-show the one-time sheet.
+          await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
+          await tester.pump();
+          expect(find.byType(RA_OemBatteryGuideSheet), findsNothing);
+        } finally {
+          await _flushPendingFonts(tester);
+        }
       },
     );
 
@@ -347,26 +369,30 @@ void main() {
         mockCanUseFsi = true;
 
         late BuildContext ctx;
-        await tester.pumpWidget(buildHost((c) => ctx = c));
+        try {
+          await tester.pumpWidget(buildHost((c) => ctx = c));
 
-        // Already exempt -> skipped.
-        mockIgnoringBattery = true;
-        mockManufacturer = 'samsung';
-        await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
-        await tester.pump();
-        expect(find.byType(RA_OemBatteryGuideSheet), findsNothing);
+          // Already exempt -> skipped.
+          mockIgnoringBattery = true;
+          mockManufacturer = 'samsung';
+          await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
+          await tester.pump();
+          expect(find.byType(RA_OemBatteryGuideSheet), findsNothing);
 
-        // Unexempt, but channel returned null -> skipped without burning flag.
-        mockIgnoringBattery = false;
-        mockManufacturer = null;
-        await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
-        await tester.pump();
-        expect(find.byType(RA_OemBatteryGuideSheet), findsNothing);
-        final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getBool(RA_PermissionService.oemBatteryPromptedKey),
-          isNull,
-        );
+          // Unexempt, but channel returned null -> skipped without burning flag.
+          mockIgnoringBattery = false;
+          mockManufacturer = null;
+          await RA_PermissionService.ensureCoreAlarmPermissions(ctx);
+          await tester.pump();
+          expect(find.byType(RA_OemBatteryGuideSheet), findsNothing);
+          final prefs = await SharedPreferences.getInstance();
+          expect(
+            prefs.getBool(RA_PermissionService.oemBatteryPromptedKey),
+            isNull,
+          );
+        } finally {
+          await _flushPendingFonts(tester);
+        }
       },
     );
   });

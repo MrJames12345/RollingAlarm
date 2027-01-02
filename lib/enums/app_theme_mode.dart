@@ -1,5 +1,2 @@
 /// App chrome brightness chosen in Settings.
-enum AppThemeModeEnum {
-  Dark,
-  Light,
-}
+enum AppThemeModeEnum { Dark, Light }

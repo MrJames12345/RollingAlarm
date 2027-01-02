@@ -6,11 +6,7 @@ class RA_ProBadge extends StatelessWidget {
   final String label;
   final Color? color;
 
-  const RA_ProBadge({
-    super.key,
-    this.label = 'PRO',
-    this.color,
-  });
+  const RA_ProBadge({super.key, this.label = 'PRO', this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +16,7 @@ class RA_ProBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.16),
         borderRadius: RA_ShapeStyles.tinyBorderRadius,
-        border: Border.all(
-          color: accent.withValues(alpha: 0.45),
-          width: 1,
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.45), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

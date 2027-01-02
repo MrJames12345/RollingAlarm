@@ -138,10 +138,7 @@ class RoutineCardButtonsNotifier
     required RoutineSwipeActionEnum action,
   }) async {
     final current = state.valueOrNull ?? const RoutineCardButtonsSettings();
-    final next = current.copyWithPosition(
-      position: position,
-      action: action,
-    );
+    final next = current.copyWithPosition(position: position, action: action);
     state = AsyncData(next);
     await RA_SettingsService.setCardButtonAction(
       position: position,
@@ -162,18 +159,20 @@ final RoutineListProvider = StreamProvider.autoDispose<List<RoutineModel>>((
 });
 
 /// Maps routine ids to names for all routines, including soft deleted ones.
-final RoutineNamesByIdProvider =
-    StreamProvider.autoDispose<Map<int, String>>((ref) {
-      final db = ref.watch(RA_DatabaseProvider);
-      return db.watchRoutineNamesById();
-    });
+final RoutineNamesByIdProvider = StreamProvider.autoDispose<Map<int, String>>((
+  ref,
+) {
+  final db = ref.watch(RA_DatabaseProvider);
+  return db.watchRoutineNamesById();
+});
 
 /// Soft-deleted flag per routine id (includes live and deleted rows).
-final RoutineDeletedByIdProvider =
-    StreamProvider.autoDispose<Map<int, bool>>((ref) {
-      final db = ref.watch(RA_DatabaseProvider);
-      return db.watchRoutineDeletedById();
-    });
+final RoutineDeletedByIdProvider = StreamProvider.autoDispose<Map<int, bool>>((
+  ref,
+) {
+  final db = ref.watch(RA_DatabaseProvider);
+  return db.watchRoutineDeletedById();
+});
 
 /// Watches the [RoutineStateModel] for a given routine ID.
 final ActiveRoutineStateProvider = StreamProvider.autoDispose
@@ -287,16 +286,17 @@ final OfferingsProvider = FutureProvider.autoDispose<Offerings?>((ref) {
 /// Watches paginated log entries with an explicit row limit and optional
 /// lower timestamp bound [since].
 final PagedLogEntriesProvider = StreamProvider.autoDispose
-    .family<List<LogEntryModel>, ({int? routineId, int limit, DateTime? since})>(
-      (ref, args) {
-        final db = ref.watch(RA_DatabaseProvider);
-        return db.watchLogEntries(
-          routineId: args.routineId,
-          limit: args.limit,
-          since: args.since,
-        );
-      },
-    );
+    .family<
+      List<LogEntryModel>,
+      ({int? routineId, int limit, DateTime? since})
+    >((ref, args) {
+      final db = ref.watch(RA_DatabaseProvider);
+      return db.watchLogEntries(
+        routineId: args.routineId,
+        limit: args.limit,
+        since: args.since,
+      );
+    });
 
 /// Shared wall-clock second stream so every countdown flips on the same tick.
 ///

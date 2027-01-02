@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:ui';
 
@@ -198,7 +198,9 @@ class RA_AlarmService {
           fireAt: fireAt,
           routineId: routineId,
           audioUri: resolvedRoutine?.AudioUri,
-          volume: resolvedRoutine != null ? resolvedRoutine.Volume / 100.0 : null,
+          volume: resolvedRoutine != null
+              ? resolvedRoutine.Volume / 100.0
+              : null,
           fadeInMs: resolvedRoutine?.FadeIn == true
               ? RA_AudioService.fadeDuration.inMilliseconds
               : 0,

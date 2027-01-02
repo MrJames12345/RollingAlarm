@@ -1,6 +1,1 @@
-enum RA_AlarmActionTypeCodeEnum {
-  Dismiss,
-  Snooze,
-  Skip,
-  AutoSnooze,
-}
+enum RA_AlarmActionTypeCodeEnum { Dismiss, Snooze, Skip, AutoSnooze }

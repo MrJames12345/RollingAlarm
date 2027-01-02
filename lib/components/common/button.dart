@@ -45,8 +45,8 @@ Widget RA_Button({
         minimumSize: const Size(double.infinity, 56),
         side: side == null ? null : BorderSide(color: side, width: 1.5),
         elevation: isPrimary ? 2 : 0,
-        shadowColor: shadowColor ??
-            RA_ColourStyles.secondary.withValues(alpha: 0.35),
+        shadowColor:
+            shadowColor ?? RA_ColourStyles.secondary.withValues(alpha: 0.35),
         // M3 surface tint would wash teal/coral fills toward grey on OLED.
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(

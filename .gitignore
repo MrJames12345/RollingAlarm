@@ -54,3 +54,4 @@ app.*.map.json
 .env*
 !.env*.template
 to_speak.txt
+dumpingGround/

@@ -186,18 +186,23 @@ class RA_RoutineCard extends ConsumerWidget {
                                 children: [
                                   if (showButtons)
                                     Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: 8,
-                                      ),
+                                      padding: const EdgeInsets.only(right: 8),
                                       child: Material(
                                         color: Colors.transparent,
                                         child: InkWell(
-                                          borderRadius: RA_ShapeStyles.tinyBorderRadius,
-                                          onTap: () => _runCardButtonAction(context, ref, cardButtons.left),
+                                          borderRadius:
+                                              RA_ShapeStyles.tinyBorderRadius,
+                                          onTap: () => _runCardButtonAction(
+                                            context,
+                                            ref,
+                                            cardButtons.left,
+                                          ),
                                           child: Padding(
                                             padding: const EdgeInsets.all(4),
                                             child: Icon(
-                                              cardButtons.left.icon(isPaused: isPaused),
+                                              cardButtons.left.icon(
+                                                isPaused: isPaused,
+                                              ),
                                               color: RA_ColourStyles.secondary,
                                               size: 28,
                                             ),
@@ -206,22 +211,29 @@ class RA_RoutineCard extends ConsumerWidget {
                                       ),
                                     ),
                                   Expanded(
-                                    child: _RoutineCardStatus(routineId: routine.Id),
+                                    child: _RoutineCardStatus(
+                                      routineId: routine.Id,
+                                    ),
                                   ),
                                   if (showButtons)
                                     Padding(
-                                      padding: const EdgeInsets.only(
-                                        left: 8,
-                                      ),
+                                      padding: const EdgeInsets.only(left: 8),
                                       child: Material(
                                         color: Colors.transparent,
                                         child: InkWell(
-                                          borderRadius: RA_ShapeStyles.tinyBorderRadius,
-                                          onTap: () => _runCardButtonAction(context, ref, cardButtons.right),
+                                          borderRadius:
+                                              RA_ShapeStyles.tinyBorderRadius,
+                                          onTap: () => _runCardButtonAction(
+                                            context,
+                                            ref,
+                                            cardButtons.right,
+                                          ),
                                           child: Padding(
                                             padding: const EdgeInsets.all(4),
                                             child: Icon(
-                                              cardButtons.right.icon(isPaused: isPaused),
+                                              cardButtons.right.icon(
+                                                isPaused: isPaused,
+                                              ),
                                               color: RA_ColourStyles.secondary,
                                               size: 28,
                                             ),
@@ -381,13 +393,23 @@ class RA_RoutineCard extends ConsumerWidget {
     if (state == null || !context.mounted) return;
 
     final now = DateTime.now();
-    final samePeriod = state.TimesRingDay != null && 
-        RA_DailyRingLimit.isSamePeriod(state.TimesRingDay!, now, routine.DayStartSeconds);
+    final samePeriod =
+        state.TimesRingDay != null &&
+        RA_DailyRingLimit.isSamePeriod(
+          state.TimesRingDay!,
+          now,
+          routine.DayStartSeconds,
+        );
     final currentExtra = samePeriod ? state.ExtraMaxTimesToday : 0;
-    
-    final currentMax = (routine.MaxTimesPerDayEnabled ? routine.MaxTimesPerDay : 0) + currentExtra;
 
-    final newTotalMax = await RA_showAdjustTodayMaxDialog(context, currentMax: currentMax);
+    final currentMax =
+        (routine.MaxTimesPerDayEnabled ? routine.MaxTimesPerDay : 0) +
+        currentExtra;
+
+    final newTotalMax = await RA_showAdjustTodayMaxDialog(
+      context,
+      currentMax: currentMax,
+    );
     if (newTotalMax == null || newTotalMax < 0) return;
 
     RA_Haptics.heavyUnawaited();
@@ -769,7 +791,9 @@ _CardChrome _chromeFor(RA_RoutineUiPhase phase) {
     ),
     RA_RoutineUiPhase.countingDown => _CardChrome(
       fill: fill,
-      border: RA_ColourStyles.secondary.withValues(alpha: isLight ? 0.45 : 0.35),
+      border: RA_ColourStyles.secondary.withValues(
+        alpha: isLight ? 0.45 : 0.35,
+      ),
       borderWidth: 1.5,
       glow: RA_ShapeStyles.tealGlow,
       splash: RA_ColourStyles.secondary.withValues(alpha: 0.1),
@@ -777,7 +801,9 @@ _CardChrome _chromeFor(RA_RoutineUiPhase phase) {
     ),
     RA_RoutineUiPhase.muted => _CardChrome(
       fill: fill,
-      border: RA_ColourStyles.sleepIndigo.withValues(alpha: isLight ? 0.55 : 0.4),
+      border: RA_ColourStyles.sleepIndigo.withValues(
+        alpha: isLight ? 0.55 : 0.4,
+      ),
       borderWidth: 1.5,
       glow: null,
       splash: RA_ColourStyles.sleepIndigo.withValues(alpha: 0.12),
@@ -785,7 +811,9 @@ _CardChrome _chromeFor(RA_RoutineUiPhase phase) {
     ),
     RA_RoutineUiPhase.paused => _CardChrome(
       fill: fill,
-      border: RA_ColourStyles.sleepIndigo.withValues(alpha: isLight ? 0.55 : 0.45),
+      border: RA_ColourStyles.sleepIndigo.withValues(
+        alpha: isLight ? 0.55 : 0.45,
+      ),
       borderWidth: 1.5,
       glow: null,
       splash: RA_ColourStyles.sleepIndigo.withValues(alpha: 0.12),
@@ -899,8 +927,13 @@ class _TodayRingCount extends ConsumerWidget {
           now: now,
           dayStartSeconds: routine.DayStartSeconds,
         );
-        final samePeriod = state.TimesRingDay != null && 
-            RA_DailyRingLimit.isSamePeriod(state.TimesRingDay!, now, routine.DayStartSeconds);
+        final samePeriod =
+            state.TimesRingDay != null &&
+            RA_DailyRingLimit.isSamePeriod(
+              state.TimesRingDay!,
+              now,
+              routine.DayStartSeconds,
+            );
         final extra = samePeriod ? state.ExtraMaxTimesToday : 0;
         return (count: count, extra: extra);
       }),
@@ -1057,9 +1090,7 @@ class _RoutineCardStatus extends ConsumerWidget {
       case RA_RoutineUiPhase.muted:
         final next = snapshot.nextTriggerTime!;
         return Column(
-          key: ValueKey(
-            snapshot.phase.name,
-          ),
+          key: ValueKey(snapshot.phase.name),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             RA_Countdown(routineId: routineId, nextTriggerTime: next),
@@ -1076,13 +1107,14 @@ class _RoutineCardStatus extends ConsumerWidget {
       case RA_RoutineUiPhase.paused:
         final pausedRemaining = snapshot.pausedRemaining;
         return Column(
-          key: ValueKey(
-            snapshot.phase.name,
-          ),
+          key: ValueKey(snapshot.phase.name),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (pausedRemaining != null) ...[
-              RA_Countdown(routineId: routineId, frozenRemaining: pausedRemaining),
+              RA_Countdown(
+                routineId: routineId,
+                frozenRemaining: pausedRemaining,
+              ),
               const SizedBox(height: RA_ShapeStyles.space8),
             ],
             Row(
@@ -1094,10 +1126,7 @@ class _RoutineCardStatus extends ConsumerWidget {
                   size: 16,
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  'Paused',
-                  style: mutedStyle,
-                ),
+                Text('Paused', style: mutedStyle),
               ],
             ),
           ],

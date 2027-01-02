@@ -50,69 +50,72 @@ Future<RA_RoutineCardMenuAction?> RA_showRoutineCardActionsDialog(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-          _ActionTile(
-            icon: isMuted
-                ? Icons.notifications_off_rounded
-                : Icons.notifications_off_outlined,
-            label: isMuted ? 'Unmute' : 'Mute',
-            color: isMuted
-                ? RA_ColourStyles.readableAccent(RA_ColourStyles.sleepIndigo)
-                : null,
-            onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.mute),
-          ),
-          _ActionTile(
-            icon: isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-            label: isPaused ? 'Resume' : 'Pause',
-            color: isPaused
-                ? RA_ColourStyles.readableAccent(RA_ColourStyles.oliveMist)
-                : null,
-            onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.pause),
-          ),
-          if (showResetInterval)
             _ActionTile(
-              icon: Icons.skip_next,
-              label: 'Dismiss Early',
-              onTap: () =>
-                  Navigator.pop(ctx, RA_RoutineCardMenuAction.resetInterval),
+              icon: isMuted
+                  ? Icons.notifications_off_rounded
+                  : Icons.notifications_off_outlined,
+              label: isMuted ? 'Unmute' : 'Mute',
+              color: isMuted
+                  ? RA_ColourStyles.readableAccent(RA_ColourStyles.sleepIndigo)
+                  : null,
+              onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.mute),
             ),
-          _ActionTile(
-            icon: Icons.add,
-            label: 'Adjust Today\'s Max',
-            trailing: showProBadges ? const RA_ProBadge() : null,
-            onTap: () =>
-                Navigator.pop(ctx, RA_RoutineCardMenuAction.addTodayCount),
-          ),
-          _ActionTile(
-            icon: Icons.restart_alt_rounded,
-            label: "Reset Today's Counter",
-            onTap: () =>
-                Navigator.pop(ctx, RA_RoutineCardMenuAction.resetTodayCounter),
-          ),
-          _ActionTile(
-            icon: Icons.share_outlined,
-            label: 'Share Routine Preset',
-            color: RA_ColourStyles.readableAccent(RA_ColourStyles.secondary),
-            onTap: () =>
-                Navigator.pop(ctx, RA_RoutineCardMenuAction.sharePreset),
-          ),
-          _ActionTile(
-            icon: Icons.edit_outlined,
-            label: 'Edit',
-            onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.edit),
-          ),
-          _ActionTile(
-            icon: Icons.content_copy_outlined,
-            label: 'Duplicate',
-            trailing: showDuplicateProBadge ? const RA_ProBadge() : null,
-            onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.duplicate),
-          ),
-          _ActionTile(
-            icon: Icons.delete_outline,
-            label: 'Delete',
-            color: RA_ColourStyles.softCoral,
-            onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.delete),
-          ),
-        ],
+            _ActionTile(
+              icon: isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+              label: isPaused ? 'Resume' : 'Pause',
+              color: isPaused
+                  ? RA_ColourStyles.readableAccent(RA_ColourStyles.oliveMist)
+                  : null,
+              onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.pause),
+            ),
+            if (showResetInterval)
+              _ActionTile(
+                icon: Icons.skip_next,
+                label: 'Dismiss Early',
+                onTap: () =>
+                    Navigator.pop(ctx, RA_RoutineCardMenuAction.resetInterval),
+              ),
+            _ActionTile(
+              icon: Icons.add,
+              label: 'Adjust Today\'s Max',
+              trailing: showProBadges ? const RA_ProBadge() : null,
+              onTap: () =>
+                  Navigator.pop(ctx, RA_RoutineCardMenuAction.addTodayCount),
+            ),
+            _ActionTile(
+              icon: Icons.restart_alt_rounded,
+              label: "Reset Today's Counter",
+              onTap: () => Navigator.pop(
+                ctx,
+                RA_RoutineCardMenuAction.resetTodayCounter,
+              ),
+            ),
+            _ActionTile(
+              icon: Icons.share_outlined,
+              label: 'Share Routine Preset',
+              color: RA_ColourStyles.readableAccent(RA_ColourStyles.secondary),
+              onTap: () =>
+                  Navigator.pop(ctx, RA_RoutineCardMenuAction.sharePreset),
+            ),
+            _ActionTile(
+              icon: Icons.edit_outlined,
+              label: 'Edit',
+              onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.edit),
+            ),
+            _ActionTile(
+              icon: Icons.content_copy_outlined,
+              label: 'Duplicate',
+              trailing: showDuplicateProBadge ? const RA_ProBadge() : null,
+              onTap: () =>
+                  Navigator.pop(ctx, RA_RoutineCardMenuAction.duplicate),
+            ),
+            _ActionTile(
+              icon: Icons.delete_outline,
+              label: 'Delete',
+              color: RA_ColourStyles.softCoral,
+              onTap: () => Navigator.pop(ctx, RA_RoutineCardMenuAction.delete),
+            ),
+          ],
         ),
       ),
     ),

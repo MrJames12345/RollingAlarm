@@ -88,7 +88,7 @@ Day Start Time exists only as a daily period boundary and parking point when the
 | Files / links | `file_picker`, `url_launcher` |
 | Tests | `flutter_test`, `mocktail`, `integration_test`, `patrol`, `sqlite3` |
 | Codegen | `drift_dev` + `build_runner` |
-| Android tooling | AGP `9.0.1`, Kotlin `2.3.20`, Java 17, Compose for Glance, desugaring |
+| Android tooling | Gradle `9.9.4`, AGP `9.3.1`, Kotlin `2.4.20`, Java 17, Compose for Glance, desugaring |
 
 Dependency versions are pinned with caret constraints in `pubspec.yaml`; resolved versions are in `pubspec.lock`.
 
@@ -599,7 +599,7 @@ Full screen by screen functional blueprint for redesign work: [`docs/stitch-ui-b
 ### Contextual permission onboarding (`RA_PermissionService`)
 
 - **Cold start:** Zero permission popups on launch.
-- **First routine arming:** `RA_PermissionService.ensureCoreAlarmPermissions(context)` runs when creating, importing, duplicating, resuming, or recovering a routine — requesting `POST_NOTIFICATIONS` (once), `SCHEDULE_EXACT_ALARM` only on API 31–32 when denied, and on Android 14+ explaining lock-screen Full-Screen Alert access via a themed in-app dialog before opening OS settings.
+- **First routine arming:** `RA_PermissionService.ensureCoreAlarmPermissions(context)` runs when creating, importing, duplicating, resuming, or recovering a routine, requesting `POST_NOTIFICATIONS` (once), `SCHEDULE_EXACT_ALARM` only on API 31 to 32 when denied, and on Android 14+ explaining lock-screen Full-Screen Alert access via a themed in-app dialog before opening OS settings.
 - **Settings → Alarm Reliability:** Unrestricted Battery exemption (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), Lock-Screen Full-Screen Alert, and Display Over Active Apps fallback (`SYSTEM_ALERT_WINDOW`) are exposed as 1-tap controls with live status indicators. `scheduleNext` never invokes `requestIgnoreBatteryOptimizations`.
 
 ### Play policy journey (1.0.0 → 1.1.0)
@@ -613,7 +613,7 @@ Problems found in 1.0.0:
 
 1.0.1 fixed both and hardened wake / boot behaviour. Full change log: [`release-1.0.1-changes.md`](release-1.0.1-changes.md).
 
-1.1.0 further hardened policy compliance by dropping `READ_MEDIA_AUDIO` / storage permissions in favor of `RingtoneManager` + `ACTION_OPEN_DOCUMENT`, replacing cold-start permission bombing with contextual `RA_PermissionService` onboarding, adding `AlarmSqliteGate.kt` for silent-mute correctness, and presenting Google Play Billing–compliant disclosures on `PaywallPage`.
+1.1.0 further hardened policy compliance by dropping `READ_MEDIA_AUDIO` / storage permissions in favor of `RingtoneManager` + `ACTION_OPEN_DOCUMENT`, replacing cold-start permission bombing with contextual `RA_PermissionService` onboarding, adding `AlarmSqliteGate.kt` for silent-mute correctness, and presenting Google Play Billing compliant disclosures on `PaywallPage`.
 
 Foreground service type in use now: **`systemExempted`**.
 

@@ -177,9 +177,12 @@ Widget _buildHomeTestApp({
 }
 
 Future<void> _disposeWidgetTree(WidgetTester tester, RA_Database db) async {
+  await tester.runAsync(() => GoogleFonts.pendingFonts());
+  await tester.pump();
   await tester.pumpWidget(const SizedBox.shrink());
   // Flush Drift's StreamQueryStore.markAsClosed zero-duration cleanup timer.
   await tester.pump(Duration.zero);
+  await tester.pump();
   await db.close();
 }
 
@@ -344,7 +347,10 @@ void main() {
       'resolveEffectivePro combines rcPro, legacyPro, and debugOverrideIsPro',
       () {
         expect(
-          RA_PurchaseService.resolveEffectivePro(rcPro: false, legacyPro: false),
+          RA_PurchaseService.resolveEffectivePro(
+            rcPro: false,
+            legacyPro: false,
+          ),
           isFalse,
         );
         expect(
@@ -362,7 +368,10 @@ void main() {
 
         RA_PurchaseService.debugOverrideIsPro = true;
         expect(
-          RA_PurchaseService.resolveEffectivePro(rcPro: false, legacyPro: false),
+          RA_PurchaseService.resolveEffectivePro(
+            rcPro: false,
+            legacyPro: false,
+          ),
           isTrue,
         );
 
@@ -522,7 +531,9 @@ void main() {
         final holdFalseWrite = Completer<bool>();
         const homeWidgetChannel = MethodChannel('home_widget');
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(homeWidgetChannel, (MethodCall call) async {
+            .setMockMethodCallHandler(homeWidgetChannel, (
+              MethodCall call,
+            ) async {
               homeWidgetCalls.add(call);
               final args = call.arguments as Map<Object?, Object?>?;
               if (args?['data'] == false && !holdFalseWrite.isCompleted) {
@@ -532,7 +543,9 @@ void main() {
             });
         addTearDown(() {
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-              .setMockMethodCallHandler(homeWidgetChannel, (MethodCall call) async {
+              .setMockMethodCallHandler(homeWidgetChannel, (
+                MethodCall call,
+              ) async {
                 homeWidgetCalls.add(call);
                 return true;
               });
@@ -675,9 +688,9 @@ void main() {
 
         final secondaryOfferings = _MockOfferings();
         when(() => secondaryOfferings.current).thenReturn(foundingOnlyCurrent);
-        when(() => secondaryOfferings.all).thenReturn({
-          'promo': foundingOnlyCurrent,
-        });
+        when(
+          () => secondaryOfferings.all,
+        ).thenReturn({'promo': foundingOnlyCurrent});
 
         expect(
           RA_PurchaseService.findPackageForTier(
@@ -697,10 +710,9 @@ void main() {
         // Secondary offering lookup when current lacks foundingLifetime.
         final crossOfferings = _MockOfferings();
         when(() => crossOfferings.current).thenReturn(offering);
-        when(() => crossOfferings.all).thenReturn({
-          'default': offering,
-          'promo': foundingOnlyCurrent,
-        });
+        when(
+          () => crossOfferings.all,
+        ).thenReturn({'default': offering, 'promo': foundingOnlyCurrent});
         expect(
           RA_PurchaseService.findPackageForTier(
             crossOfferings,

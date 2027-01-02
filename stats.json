@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "app": {
+    "name": "Rolling Alarm",
+    "slug": "rollingalarm",
+    "platform": "flutter_mobile",
+    "repoVisibility": "private"
+  },
+  "config": {
+    "dbDialect": null,
+    "androidPackageName": "com.casellaweb.rolling_alarm",
+    "appleAppId": null,
+    "revenuecatProjectId": "proj0149db30",
+    "webUrls": [
+      "https://casellaweb.com.au/rolling-alarm"
+    ],
+    "bridgeDemand": {
+      "sourceApp": "CasellaWeb",
+      "slug": "rollingalarm"
+    },
+    "excludeProtectedAccounts": true,
+    "excludeAdmins": true,
+    "excludedEmailDomains": [
+      "casellaweb.com.au"
+    ],
+    "excludedEmailHashes": [],
+    "fixedMonthlyAudEstimate": 0
+  },
+  "latest": null,
+  "timeline": []
+}

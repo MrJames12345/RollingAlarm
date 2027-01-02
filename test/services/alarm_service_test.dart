@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter/foundation.dart';
@@ -1937,7 +1937,8 @@ void main() {
             .toList();
         expect(directCancels.length, equals(1));
         expect(
-          (directCancels.single.arguments as Map<Object?, Object?>)['routineId'],
+          (directCancels.single.arguments
+              as Map<Object?, Object?>)['routineId'],
           equals(routineId),
         );
 

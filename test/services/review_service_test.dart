@@ -190,20 +190,23 @@ void main() {
       expect(days.last, equals('2026-06-13'));
     });
 
-    test('openStoreListing falls back to Google Play URL when native bridge throws', () async {
-      String? launchedUrl;
-      RA_ReviewService.debugOpenStoreListingOverride = () async {
-        throw StateError('Play Store unavailable');
-      };
-      RA_ReviewService.debugOpenFallbackUrlOverride = (url) async {
-        launchedUrl = url;
-        return true;
-      };
+    test(
+      'openStoreListing falls back to Google Play URL when native bridge throws',
+      () async {
+        String? launchedUrl;
+        RA_ReviewService.debugOpenStoreListingOverride = () async {
+          throw StateError('Play Store unavailable');
+        };
+        RA_ReviewService.debugOpenFallbackUrlOverride = (url) async {
+          launchedUrl = url;
+          return true;
+        };
 
-      final opened = await RA_ReviewService.openStoreListing();
-      expect(opened, isTrue);
-      expect(launchedUrl, equals(RA_ReviewService.playStoreListingUrl));
-    });
+        final opened = await RA_ReviewService.openStoreListing();
+        expect(opened, isTrue);
+        expect(launchedUrl, equals(RA_ReviewService.playStoreListingUrl));
+      },
+    );
 
     test(
       'failed requestReview does not burn 120-day cooldown and concurrent calls do not double-prompt',

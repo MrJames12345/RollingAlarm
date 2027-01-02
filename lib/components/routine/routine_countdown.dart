@@ -22,11 +22,15 @@ class RA_Countdown extends ConsumerWidget {
   final DateTime? nextTriggerTime;
   final Duration? frozenRemaining;
 
-  const RA_Countdown({super.key, this.routineId, this.nextTriggerTime, this.frozenRemaining})
-    : assert(
-        frozenRemaining != null || nextTriggerTime != null,
-        'Provide nextTriggerTime or frozenRemaining',
-      );
+  const RA_Countdown({
+    super.key,
+    this.routineId,
+    this.nextTriggerTime,
+    this.frozenRemaining,
+  }) : assert(
+         frozenRemaining != null || nextTriggerTime != null,
+         'Provide nextTriggerTime or frozenRemaining',
+       );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +46,7 @@ class RA_Countdown extends ConsumerWidget {
     }
 
     final rem = ref.watch(CountdownProvider(nextTriggerTime!));
-    
+
     ref.listen<Duration>(CountdownProvider(nextTriggerTime!), (previous, next) {
       if (next <= Duration.zero && routineId != null) {
         // Verify this countdown's target is still the active one for this routine.

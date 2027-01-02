@@ -347,16 +347,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                   icon: Icons.privacy_tip_outlined,
                   title: 'Privacy Policy',
                   subtitle: 'Zero data collection · 100% offline privacy.',
-                  onTap: () =>
-                      unawaited(_openLegalUrl(RA_PurchaseService.privacyPolicyUrl)),
+                  onTap: () => unawaited(
+                    _openLegalUrl(RA_PurchaseService.privacyPolicyUrl),
+                  ),
                 ),
                 const SizedBox(height: RA_ShapeStyles.space8),
                 _SettingsAction(
                   icon: Icons.description_outlined,
                   title: 'Terms of Use',
                   subtitle: 'Licensing, billing, and subscription terms.',
-                  onTap: () =>
-                      unawaited(_openLegalUrl(RA_PurchaseService.termsOfUseUrl)),
+                  onTap: () => unawaited(
+                    _openLegalUrl(RA_PurchaseService.termsOfUseUrl),
+                  ),
                 ),
                 const SizedBox(height: RA_ShapeStyles.space8),
                 DecoratedBox(
@@ -960,7 +962,10 @@ class _SettingsAction extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(title, style: RA_TextStyles.smallFont),
+                              child: Text(
+                                title,
+                                style: RA_TextStyles.smallFont,
+                              ),
                             ),
                             if (trailing != null) ...[
                               const SizedBox(width: RA_ShapeStyles.space8),
@@ -1103,7 +1108,9 @@ class _ProUpgradeSection extends StatelessWidget {
               highlightColor: RA_ColourStyles.secondary.withValues(alpha: 0.08),
               child: Ink(
                 decoration: RA_ShapeStyles.elevatedSurface(
-                  borderColor: RA_ColourStyles.secondary.withValues(alpha: 0.55),
+                  borderColor: RA_ColourStyles.secondary.withValues(
+                    alpha: 0.55,
+                  ),
                   borderWidth: 1.5,
                   boxShadow: RA_ShapeStyles.tealGlow,
                 ),
@@ -1183,12 +1190,18 @@ class _CardButtonsTileRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < RoutineCardButtonPositionEnum.values.length; i++) ...[
+          for (
+            var i = 0;
+            i < RoutineCardButtonPositionEnum.values.length;
+            i++
+          ) ...[
             if (i > 0) const SizedBox(width: RA_ShapeStyles.space8),
             Expanded(
               child: _CardButtonTile(
                 position: RoutineCardButtonPositionEnum.values[i],
-                action: settings.actionFor(RoutineCardButtonPositionEnum.values[i]),
+                action: settings.actionFor(
+                  RoutineCardButtonPositionEnum.values[i],
+                ),
                 onTap: () => onSelect(RoutineCardButtonPositionEnum.values[i]),
               ),
             ),
