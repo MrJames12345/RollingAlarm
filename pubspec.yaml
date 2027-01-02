@@ -47,7 +47,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/audio/default_alarm.mp3
-    - assets/branding/
     - assets/fonts/
 
 patrol:

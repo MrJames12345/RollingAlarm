@@ -1372,7 +1372,7 @@ void main() {
             ),
             MaxTimesPerDayEnabled: const Value(true),
             MaxTimesPerDay: const Value(3),
-            DayStartSeconds: const Value(dayStartSeconds),
+            DayStartSeconds: Value(dayStartSeconds),
             IsActive: const Value(true),
           ),
         );
@@ -1432,9 +1432,11 @@ void main() {
         SharedPreferences.setMockInitialValues({'ra_db_path': dbPath});
 
         final db = RA_Database.openForIsolate(dbPath);
-        const dayStartSeconds = 6 * 3600;
         const intervalSeconds = 4 * 3600;
         final before = DateTime.now();
+        // Pick a day-start ~12 hours away so `before + 4h` never crosses
+        // day-start regardless of what hour of day the test suite runs.
+        final dayStartSeconds = ((before.hour + 12) % 24) * 3600;
         final dayStart = RA_DailyRingLimit.nextPeriodStartAfter(
           before,
           dayStartSeconds,
@@ -1449,7 +1451,7 @@ void main() {
             ),
             MaxTimesPerDayEnabled: const Value(true),
             MaxTimesPerDay: const Value(3),
-            DayStartSeconds: const Value(dayStartSeconds),
+            DayStartSeconds: Value(dayStartSeconds),
             IsActive: const Value(true),
           ),
         );

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -52,6 +53,7 @@ class PaywallPage extends ConsumerStatefulWidget {
 
 class _PaywallPageState extends ConsumerState<PaywallPage> {
   late Duration _foundingRemaining;
+  late final ValueNotifier<Duration> _foundingRemainingNotifier;
   late RA_PurchaseTier _selectedTier;
   bool _userChangedSelection = false;
   bool _busy = false;
@@ -65,6 +67,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   void initState() {
     super.initState();
     _foundingRemaining = RA_PurchaseService.foundingOfferRemainingSync();
+    _foundingRemainingNotifier = ValueNotifier<Duration>(_foundingRemaining);
     _selectedTier = _isFoundingActive
         ? RA_PurchaseTier.foundingLifetime
         : RA_PurchaseTier.annual;
@@ -80,6 +83,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _foundingRemainingNotifier.dispose();
     PaywallPage._isShowing = false;
     super.dispose();
   }
@@ -87,6 +91,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   Future<void> _hydrateFoundingRemaining() async {
     final remaining = await RA_PurchaseService.foundingOfferRemaining();
     if (!mounted) return;
+    _foundingRemainingNotifier.value = remaining;
     setState(() {
       _foundingRemaining = remaining;
       if (!_isFoundingActive) {
@@ -106,6 +111,13 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   void _tickFoundingCountdown() {
     if (!mounted) return;
     final next = RA_PurchaseService.foundingOfferRemainingSync();
+    if (next >= const Duration(seconds: 1) && _isFoundingActive) {
+      // Update only the countdown badge notifier so the full PaywallPage tree
+      // does not rebuild once per second while the offer remains active.
+      _foundingRemaining = next;
+      _foundingRemainingNotifier.value = next;
+      return;
+    }
     if (next < const Duration(seconds: 1)) {
       _countdownTimer?.cancel();
       _countdownTimer = null;
@@ -113,10 +125,10 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
         return;
       }
     }
+    final clamped = next < const Duration(seconds: 1) ? Duration.zero : next;
+    _foundingRemainingNotifier.value = clamped;
     setState(() {
-      _foundingRemaining = next < const Duration(seconds: 1)
-          ? Duration.zero
-          : next;
+      _foundingRemaining = clamped;
       if (!_isFoundingActive &&
           _selectedTier == RA_PurchaseTier.foundingLifetime) {
         _selectedTier = _userChangedSelection
@@ -418,8 +430,15 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                   _TierCard(
                     title: 'Lifetime Unlock',
                     badgeText: isFounding
-                        ? 'DAY-1 OFFER · ENDS IN ${RA_Utils.formatCountdown(_foundingRemaining)}'
+                        ? null
                         : 'ONE-TIME UNLOCK · NO SUBSCRIPTION',
+                    badgeCountdownListenable: isFounding
+                        ? _foundingRemainingNotifier
+                        : null,
+                    badgeCountdownBuilder: isFounding
+                        ? (remaining) =>
+                              'DAY-1 OFFER · ENDS IN ${RA_Utils.formatCountdown(remaining)}'
+                        : null,
                     badgeColor: isFounding
                         ? RA_ColourStyles.softCoral
                         : RA_ColourStyles.secondary,
@@ -634,6 +653,8 @@ class _ProFeatureList extends StatelessWidget {
 class _TierCard extends StatelessWidget {
   final String title;
   final String? badgeText;
+  final ValueListenable<Duration>? badgeCountdownListenable;
+  final String Function(Duration)? badgeCountdownBuilder;
   final Color? badgeColor;
   final String prominentPrice;
   final String? strikethroughPrice;
@@ -645,6 +666,8 @@ class _TierCard extends StatelessWidget {
   const _TierCard({
     required this.title,
     this.badgeText,
+    this.badgeCountdownListenable,
+    this.badgeCountdownBuilder,
     this.badgeColor,
     required this.prominentPrice,
     this.strikethroughPrice,
@@ -695,7 +718,9 @@ class _TierCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (badgeText != null) ...[
+                  if (badgeText != null ||
+                      (badgeCountdownListenable != null &&
+                          badgeCountdownBuilder != null)) ...[
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: badgeAccent.withValues(alpha: 0.16),
@@ -709,15 +734,34 @@ class _TierCard extends StatelessWidget {
                           horizontal: RA_ShapeStyles.space8,
                           vertical: 3,
                         ),
-                        child: Text(
-                          badgeText!,
-                          style: RA_TextStyles.tinyFont.copyWith(
-                            color: RA_ColourStyles.readableAccent(badgeAccent),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
+                        child:
+                            badgeCountdownListenable != null &&
+                                badgeCountdownBuilder != null
+                            ? ValueListenableBuilder<Duration>(
+                                valueListenable: badgeCountdownListenable!,
+                                builder: (context, remaining, _) => Text(
+                                  badgeCountdownBuilder!(remaining),
+                                  style: RA_TextStyles.tinyFont.copyWith(
+                                    color: RA_ColourStyles.readableAccent(
+                                      badgeAccent,
+                                    ),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                badgeText!,
+                                style: RA_TextStyles.tinyFont.copyWith(
+                                  color: RA_ColourStyles.readableAccent(
+                                    badgeAccent,
+                                  ),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: RA_ShapeStyles.space8),

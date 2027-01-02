@@ -232,6 +232,13 @@ final LogEntriesProvider = StreamProvider.autoDispose
       return db.watchLogEntries(routineId: routineId);
     });
 
+/// Watches whether at least one non-deleted log entry exists without
+/// hydrating a full 250-row page of [LogEntryModel] records.
+final HasLogEntriesProvider = StreamProvider.autoDispose<bool>((ref) {
+  final db = ref.watch(RA_DatabaseProvider);
+  return db.watchHasLogEntries();
+});
+
 /// Watches whether this device upgraded from v1.0.1 with existing routines
 /// and is permanently grandfathered into Rolling Alarm Pro.
 final LegacyProGrandfatheredProvider = StreamProvider<bool>((ref) {

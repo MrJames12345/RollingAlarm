@@ -1227,5 +1227,41 @@ void main() {
         expect(byId[deletedStateId]!.state, isNull);
       },
     );
+
+    test(
+      'watchHasLogEntries ignores soft-deleted rows and flips true on live insert',
+      () async {
+        expect(await db.watchHasLogEntries().first, isFalse);
+
+        final routineId = await db.insertRoutine(
+          RoutinesCompanion(
+            Name: const Value('Has Logs Probe'),
+            IntervalSeconds: const Value(3600),
+            DriftCompensationTypeCode: Value(
+              DriftCompensationTypeCodeEnum.ActualDismissal.index,
+            ),
+          ),
+        );
+
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineId),
+            Timestamp: Value(DateTime.now()),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Ring.index),
+            Deleted: const Value(true),
+          ),
+        );
+        expect(await db.watchHasLogEntries().first, isFalse);
+
+        await db.insertLogEntry(
+          LogEntriesCompanion(
+            RoutineId: Value(routineId),
+            Timestamp: Value(DateTime.now()),
+            LogActionTypeCode: Value(LogActionTypeCodeEnum.Dismiss.index),
+          ),
+        );
+        expect(await db.watchHasLogEntries().first, isTrue);
+      },
+    );
   });
 }

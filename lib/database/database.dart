@@ -509,6 +509,16 @@ class RA_Database extends _$RA_Database {
     return query.watch();
   }
 
+  /// Emits `true` when at least one non-deleted log entry exists, using a
+  /// `LIMIT 1` probe instead of hydrating a full page of [LogEntryModel] rows.
+  Stream<bool> watchHasLogEntries() {
+    final query = selectOnly(logEntries)
+      ..addColumns([logEntries.Id])
+      ..where(logEntries.Deleted.equals(false))
+      ..limit(1);
+    return query.watch().map((rows) => rows.isNotEmpty);
+  }
+
   Future<int> insertLogEntry(LogEntriesCompanion entry) {
     return into(logEntries).insert(entry);
   }

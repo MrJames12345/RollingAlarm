@@ -48,11 +48,7 @@ class _LogsShareAction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isPro = ref.watch(IsProProvider);
-    final hasLogs = ref.watch(
-      LogEntriesProvider(
-        null,
-      ).select((async) => async.valueOrNull?.isNotEmpty == true),
-    );
+    final hasLogs = ref.watch(HasLogEntriesProvider).valueOrNull ?? false;
 
     return RA_FadeSwitcher(
       duration: RA_ShapeStyles.stateTransitionDuration,

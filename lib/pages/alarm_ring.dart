@@ -75,17 +75,24 @@ class _AlarmRingPageState extends ConsumerState<AlarmRingPage>
       duration: const Duration(milliseconds: 780),
     );
     _pulse = CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut);
+    _alarmSoundChannel.setMethodCallHandler(_onPlatformCall);
+    unawaited(_startAlarmAudio());
+    unawaited(_syncSideButtonActions());
+  }
+
+  void _startEscalationTimerIfNeeded() {
+    if (_escalationTimer != null || _escalation.value >= 1) return;
     _escalationTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       if (!mounted || _escalation.value >= 1) {
-        if (_escalation.value >= 1) _escalationTimer?.cancel();
+        if (_escalation.value >= 1) {
+          _escalationTimer?.cancel();
+          _escalationTimer = null;
+        }
         return;
       }
       // Urgency grows through scale / glow only; pulse tempo stays steady.
       _escalation.value = (_escalation.value + 0.08).clamp(0.0, 1.0);
     });
-    _alarmSoundChannel.setMethodCallHandler(_onPlatformCall);
-    unawaited(_startAlarmAudio());
-    unawaited(_syncSideButtonActions());
   }
 
   @override
@@ -97,8 +104,16 @@ class _AlarmRingPageState extends ConsumerState<AlarmRingPage>
         _pulseController.stop();
         _pulseController.value = 0.0;
       }
-    } else if (!_pulseController.isAnimating) {
-      unawaited(_pulseController.repeat(reverse: true));
+      _escalationTimer?.cancel();
+      _escalationTimer = null;
+      if (_escalation.value != 0.0) {
+        _escalation.value = 0.0;
+      }
+    } else {
+      if (!_pulseController.isAnimating) {
+        unawaited(_pulseController.repeat(reverse: true));
+      }
+      _startEscalationTimerIfNeeded();
     }
   }
 
