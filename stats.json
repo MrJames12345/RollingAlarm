@@ -26,6 +26,268 @@
     "excludedEmailHashes": [],
     "fixedMonthlyAudEstimate": 0
   },
-  "latest": null,
-  "timeline": []
+  "latest": {
+    "capturedAtUtc": "2027-01-02T14:15:46.789Z",
+    "capturedAtAwst": "2027-01-02T22:15:46+08:00",
+    "collectionMode": "hybrid",
+    "appVersion": "1.1.0+5",
+    "gitSha": "a06f6b31ab",
+    "snapshotCount": 1,
+    "kpis": {
+      "realUsersTotal": null,
+      "dau": null,
+      "wau": null,
+      "mau": null,
+      "subscribedUsersTotal": null,
+      "playTotalInstalls": 2,
+      "playActiveDevices": 1,
+      "iosInviteClicks": null,
+      "iosWaitlistLifetime": null,
+      "youtubeSubscribers": null,
+      "youtubeTotalViews": null,
+      "dbSizeMb": null
+    },
+    "sourceStatus": {
+      "engineering": "ok",
+      "database": "not_applicable_local_sqlite",
+      "bridgeDemandDb": "not_collected",
+      "revenuecatApi": "missing_api_key",
+      "googlePlayPublic": "ok",
+      "googlePlayConsole": "ok",
+      "appleAppStorePublic": "not_configured",
+      "pageSpeedApi": "error",
+      "searchConsole": "not_collected",
+      "youtubePublic": "not_configured",
+      "youtubeStudio": "skipped_d_off",
+      "vercelMcp": "not_applicable",
+      "gcpMcp": "not_applicable",
+      "productHuntMcp": "not_launched",
+      "resendDashboard": "not_applicable",
+      "cloudflareDashboard": "not_applicable",
+      "googlePlayApi": "ok",
+      "revenuecatConsole": "ok"
+    }
+  },
+  "timeline": [
+    {
+      "capturedAtUtc": "2027-01-02T14:15:46.789Z",
+      "capturedAtAwst": "2027-01-02T22:15:46+08:00",
+      "collectionMode": "hybrid",
+      "appVersion": "1.1.0+5",
+      "gitSha": "a06f6b31ab",
+      "sourceStatus": {
+        "engineering": "ok",
+        "database": "not_applicable_local_sqlite",
+        "bridgeDemandDb": "not_collected",
+        "revenuecatApi": "missing_api_key",
+        "googlePlayPublic": "ok",
+        "googlePlayConsole": "ok",
+        "appleAppStorePublic": "not_configured",
+        "pageSpeedApi": "error",
+        "searchConsole": "not_collected",
+        "youtubePublic": "not_configured",
+        "youtubeStudio": "skipped_d_off",
+        "vercelMcp": "not_applicable",
+        "gcpMcp": "not_applicable",
+        "productHuntMcp": "not_launched",
+        "resendDashboard": "not_applicable",
+        "cloudflareDashboard": "not_applicable",
+        "googlePlayApi": "ok",
+        "revenuecatConsole": "ok"
+      },
+      "store": {
+        "googlePlay": {
+          "publicListing": {
+            "packageName": "com.casellaweb.rolling_alarm",
+            "publicInstallsBadge": "5+",
+            "publicRatingAverage": null,
+            "publicRatingsCount": null,
+            "publicLastUpdated": "Oct 3, 2026"
+          },
+          "playApiState": {
+            "productionTrack": {
+              "releaseName": "5 (1.1.0)",
+              "status": "completed",
+              "versionCodes": [
+                "5"
+              ],
+              "publishingOverviewState": "staged_awaiting_human_submit_34_changes"
+            },
+            "internalTrack": [
+              {
+                "releaseName": "5 (1.1.0)",
+                "status": "completed",
+                "versionCodes": [
+                  "5"
+                ]
+              }
+            ],
+            "subscriptionsCount": 2,
+            "subscriptions": [
+              {
+                "productId": "rolling_alarm_pro_annual",
+                "basePlanId": "annual",
+                "offerIds": [
+                  "trial-14d"
+                ],
+                "state": "ACTIVE",
+                "archived": false
+              },
+              {
+                "productId": "rolling_alarm_pro_monthly",
+                "basePlanId": "monthly",
+                "offerIds": [],
+                "state": "ACTIVE",
+                "archived": false
+              }
+            ],
+            "oneTimeProductsCount": 2,
+            "oneTimeProducts": [
+              {
+                "productId": "rolling_alarm_pro_lifetime_founding",
+                "purchaseOptionId": "default",
+                "basePriceAud": 39.99,
+                "state": "ACTIVE"
+              },
+              {
+                "productId": "rolling_alarm_pro_lifetime",
+                "purchaseOptionId": "default",
+                "basePriceAud": 49.99,
+                "state": "ACTIVE"
+              }
+            ]
+          },
+          "console": {
+            "window28d": "2026-12-05..2027-01-01",
+            "latestProductionRelease": {
+              "name": "5 (1.1.0)",
+              "date": "2027-01-02",
+              "rolloutPct": 100,
+              "status": "staged_awaiting_human_submit_34_changes",
+              "previousLiveRelease": "4 (1.0.1)",
+              "previousLiveDate": "2026-10-06",
+              "installs": 2,
+              "installBasePct": 100,
+              "crashRatePct": null
+            },
+            "totalInstalls": 2,
+            "deviceImpressions28d": 105,
+            "deviceAcquisitions28d": 2,
+            "deviceFirstOpens28d": 3,
+            "activeDevices": 1,
+            "retention7dPct": null,
+            "storeListingWindow28d": "2026-12-03..2026-12-30",
+            "storeListingVisitors28d": 4,
+            "storeListingUniqueInstallClicks28d": 2,
+            "storeListingCtr28dPct": 50,
+            "customStoreListingsCount": 3,
+            "customStoreListingSlugs": [
+              "medication-reminder",
+              "shift-fifo-alarm",
+              "adhd-routine-timer"
+            ],
+            "storeListingExperimentsRunning": 0,
+            "ratingsCount": 0,
+            "policyIssuesCount": 0,
+            "vitals": {
+              "userPerceivedCrashRate28dPct": null,
+              "userPerceivedAnrRate28dPct": null,
+              "slowColdStartRate28dPct": null,
+              "qualityFindings": [
+                {
+                  "category": "Edge-to-edge",
+                  "release": "5 (1.1.0)",
+                  "summary": "Non-blocking Play Console static analysis advisory (EdgeToEdgeFinding)"
+                }
+              ]
+            },
+            "revenue28dAud": 0
+          }
+        },
+        "appleAppStore": {
+          "publicListing": null,
+          "console": null
+        }
+      },
+      "product": null,
+      "bridgeDemand": null,
+      "revenue": {
+        "revenuecatApiOverview": null,
+        "revenuecatConsole": {
+          "projectId": "proj0149db30",
+          "appId": "app49b86917c3",
+          "window28d": "2026-12-05..2027-01-01",
+          "activeTrials": 0,
+          "activeSubscriptions": 0,
+          "mrrUsd": 0,
+          "revenue28dUsd": 0,
+          "newCustomers28d": 1,
+          "activeCustomers28d": 1,
+          "mtrUsedUsd": 0,
+          "mtrFreeLimitUsd": 2500,
+          "playCredentialsValid": true,
+          "rtdnTopicConnected": "projects/habits-together-ae23d/topics/Play-Store-Notifications",
+          "note": "Brand-new monetised v1.1.0+5 baseline; 1 customer reflects pre-release SDK/emulator verification."
+        },
+        "unitEconomics": null
+      },
+      "costs": {
+        "gcpBilling": null,
+        "vercelBilling": null,
+        "fixedMonthlyAudEstimate": 0,
+        "adSpendAud": null
+      },
+      "messaging": {
+        "resend": null
+      },
+      "infra": {
+        "vercelUsage": null,
+        "gcpMetrics": null,
+        "cloudflare": null
+      },
+      "seo": {
+        "pageSpeed": [
+          {
+            "url": "https://casellaweb.com.au/rolling-alarm",
+            "strategy": "mobile",
+            "status": "error_http_429"
+          },
+          {
+            "url": "https://casellaweb.com.au/rolling-alarm",
+            "strategy": "desktop",
+            "status": "error_http_429"
+          }
+        ],
+        "searchConsole": null
+      },
+      "social": {
+        "youtube": null,
+        "youtubeStudio": null,
+        "instagram": null,
+        "tiktok": null,
+        "reddit": null,
+        "productHunt": null,
+        "directories": null
+      },
+      "engineering": {
+        "appVersion": "1.1.0+5",
+        "gitSha": "a06f6b31ab",
+        "gitBranch": "main",
+        "lastCommitIso": "2027-01-02T21:33:33+08:00",
+        "commits": {
+          "last7d": 3,
+          "last28d": 12,
+          "lifetime": 177
+        },
+        "latestReleaseTag": null,
+        "daysSinceLastReleaseTag": null,
+        "migrationCount": 4,
+        "aabSizeMb": 69.62,
+        "apkSizeMb": 68.51,
+        "complianceDocAgeDays": null
+      },
+      "deltasVsPrev": null,
+      "notes": "v1.1.0+5 Production release baseline (4 Model-4 AUD SKUs live, RevenueCat pro + RTDN connected, 10-locale listing + 21 refreshed screenshots + 3 CSLs + 5 (1.1.0) staged on Publishing overview awaiting final human Submit click)"
+    }
+  ]
 }
